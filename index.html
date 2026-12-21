@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HFZ STUDIO">
+  <title>HFZ STUDIO — Client Photo Selection & Online Gallery</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="https://placehold.co/192x192/09090b/f59e0b?text=HFZ">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#09090b',
+              900: '#121215',
+              800: '#18181b',
+              700: '#27272a',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    body.client-light-mode {
+      background-color: #fafaf9 !important;
+      color: #18181b !important;
+    }
+    body.client-light-mode .gallery-surface {
+      background-color: #ffffff !important;
+      border-color: rgba(0, 0, 0, 0.08) !important;
+      color: #18181b !important;
+    }
+    body.client-light-mode .gallery-muted {
+      color: #52525b !important;
+    }
+    body.client-light-mode .gallery-glass {
+      background: rgba(255, 255, 255, 0.85) !important;
+      border-color: rgba(0, 0, 0, 0.1) !important;
+      color: #18181b !important;
+    }
+
+    .pt-safe { padding-top: max(1rem, var(--sat)); }
+    .pb-safe { padding-bottom: max(1rem, var(--sab)); }
+    .mb-safe { margin-bottom: var(--sab); }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #d97706 #09090b;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #fbbf24;
+    }
+
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+
+    .hfz-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .hfz-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .hfz-toggle-track {
+      width: 46px;
+      height: 26px;
+      background-color: #27272a;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9999px;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .hfz-toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #e4e4e7;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    }
+    .hfz-toggle input:checked + .hfz-toggle-track {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border-color: #f59e0b;
+    }
+    .hfz-toggle input:checked + .hfz-toggle-track .hfz-toggle-thumb {
+      transform: translateX(20px);
+      background-color: #09090b;
+    }
+
+    select.hfz-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      padding-right: 2.5rem;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #18181b 25%, #27272a 50%, #18181b 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        -35deg,
+        transparent,
+        transparent 60px,
+        rgba(255, 255, 255, 0.03) 60px,
+        rgba(255, 255, 255, 0.03) 61px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .watermark-overlay span {
+      transform: rotate(-28deg);
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 0.25em;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.32);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .glass-dark {
+      background: rgba(18, 18, 21, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    img.protected-img {
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-card-in {
+      animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500/30 selection:text-gold-400">
+
+  <div id="loading-screen" class="fixed inset-0 z-[100] bg-obsidian-950 flex flex-col items-center justify-center transition-opacity duration-500">
+    <div class="relative mb-5">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-gold-400 via-gold-500 to-gold-700 p-[1px] shadow-2xl shadow-gold-500/20">
+        <div class="w-full h-full rounded-2xl bg-obsidian-950 flex items-center justify-center">
+          <i data-lucide="aperture" class="w-8 h-8 text-gold-400 animate-spin" style="animation-duration: 6s;"></i>
+        </div>
+      </div>
+    </div>
+    <h1 class="font-serif text-2xl tracking-[0.25em] text-white font-semibold">HFZ STUDIO</h1>
+    <p class="text-xs text-zinc-400 mt-2 tracking-widest uppercase">Curating Your Visual Story</p>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[120] flex flex-col gap-2.5 pointer-events-none pt-safe"></div>
+
+  <div id="custom-modal-backdrop" class="fixed inset-0 z-[110] bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="custom-modal-box" class="w-full max-w-md glass-dark rounded-3xl p-6 shadow-2xl border border-white/10 modal-card-in">
+    </div>
+  </div>
+
+  <section id="view-landing" class="hidden min-h-screen flex flex-col bg-obsidian-950 relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-40 -right-40 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 -left-40 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl"></div>
+
+    <header class="sticky top-0 z-30 glass-dark border-b border-white/5 pt-safe">
+      <div class="max-w-7xl mx-auto px-5 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950 shadow-lg shadow-gold-500/20">
+            <i data-lucide="aperture" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-serif text-lg tracking-[0.18em] font-semibold text-white">HFZ STUDIO</span>
+            <span class="hidden sm:inline-block ml-2 text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-gold-500/10 text-gold-400 border border-gold-500/20">SaaS</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="openDemoClientGallery()" class="text-xs sm:text-sm text-zinc-300 hover:text-gold-400 transition px-3 py-2 rounded-xl">
+            Lihat Demo Galeri
+          </button>
+          <button onclick="openAuthModal()" class="text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 hover:from-gold-400 hover:to-gold-500 transition shadow-lg shadow-gold-500/20 flex items-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Masuk Studio
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto px-5 py-12 sm:py-20 flex flex-col lg:flex-row items-center gap-12">
+      <div class="flex-1 text-center lg:text-left animate-fade-up">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-gold-400 text-xs font-medium mb-6">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Platform Seleksi Foto Klien & Galeri Online Mewah
+        </div>
+        <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight text-white">
+          Hadirkan Pengalaman <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 via-amber-300 to-gold-600">Galeri Eksklusif</span> untuk Klien Anda.
+        </h2>
+        <p class="text-zinc-400 mt-5 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+          Hubungkan folder Google Drive secara instan. Biarkan klien memilih foto, menulis catatan revisi, menghitung biaya foto tambahan otomatis, hingga mengunduh file ZIP atau langsung ke galeri HP.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+          <button onclick="openAuthModal()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold shadow-xl shadow-gold-500/25 hover:scale-[1.02] transition flex items-center justify-center gap-2">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+            Mulai Gratis Sekarang
+          </button>
+          <button onclick="openDemoClientGallery()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl glass-dark text-white font-medium hover:border-gold-500/40 transition flex items-center justify-center gap-2">
+            <i data-lucide="eye" class="w-5 h-5 text-gold-400"></i>
+            Pratinjau Galeri Klien
+          </button>
+        </div>
+
+        <div class="mt-10 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 pt-6 border-t border-white/10">
+          <div>
+            <p class="text-xl sm:text-2xl font-serif font-semibold text-white">Drive v3</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Tanpa Upload Ulang</p>
+          </div>
+          <div>
+            <p class="text-xl sm:text-2xl font-serif font-semibold text-gold-400">Auto-WA</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Laporan Terstruktur</p>
+          </div>
+          <div>
+            <p class="text-xl sm:text-2xl font-serif font-semibold text-white">PWA</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Siap Android & iOS</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 w-full max-w-md lg:max-w-lg animate-fade-up" style="animation-delay: 0.12s;">
+        <div class="glass-dark rounded-3xl p-4 sm:p-5 border border-white/10 shadow-2xl relative">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">HFZ STUDIO SIGNATURE</p>
+              <h3 class="font-serif text-lg text-white">The Wedding of Raka & Nadya</h3>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] border border-emerald-500/20">Aktif</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="relative rounded-2xl overflow-hidden aspect-[4/5] bg-obsidian-800">
+              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80" alt="Wedding" class="w-full h-full object-cover protected-img">
+              <div class="absolute top-2 right-2 w-7 h-7 rounded-full bg-gold-500 text-obsidian-950 flex items-center justify-center shadow-lg">
+                <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+              </div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden aspect-[4/5] bg-obsidian-800">
+              <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80" alt="Wedding" class="w-full h-full object-cover protected-img">
+              <div class="watermark-overlay"><span>HFZ STUDIO</span></div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 rounded-2xl bg-obsidian-950/90 border border-white/10 flex items-center justify-between">
+            <div class="text-xs">
+              <span class="text-zinc-400">Terpilih:</span> <span class="text-gold-400 font-bold">1 / 30</span>
+            </div>
+            <span class="text-[11px] px-3 py-1.5 rounded-xl bg-gold-500 text-obsidian-950 font-semibold">Kirim ke WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="border-t border-white/5 py-6 text-center text-xs text-zinc-500 pb-safe">
+      © 2026 <span class="text-gold-400 font-semibold">HFZ STUDIO</span> — Luxury Client Photo Selection Platform.
+    </footer>
+  </section>
+
+  <section id="view-dashboard" class="hidden min-h-screen bg-obsidian-950 flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col bg-obsidian-900 border-r border-white/5 p-5 sticky top-0 h-screen">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950">
+          <i data-lucide="aperture" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-serif text-base tracking-[0.15em] font-semibold text-white">HFZ STUDIO</h1>
+          <p id="sidebar-plan-badge" class="text-[10px] uppercase tracking-widest text-gold-400">Free Plan</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 flex flex-col gap-1.5">
+        <button onclick="switchDashTab('projects')" class="dash-nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20" data-tab="projects">
+          <i data-lucide="folder-kanban" class="w-4 h-4"></i> Galeri Proyek
+        </button>
+        <button onclick="switchDashTab('branding')" class="dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="branding">
+          <i data-lucide="palette" class="w-4 h-4"></i> Branding Studio
+        </button>
+        <button id="nav-admin-btn" onclick="switchDashTab('admin')" class="dash-nav-btn hidden flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="admin">
+          <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i> Super Admin
+        </button>
+      </nav>
+
+      <div class="pt-4 border-t border-white/10">
+        <div class="flex items-center gap-3 mb-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-obsidian-800 border border-gold-500/30 flex items-center justify-center text-gold-400 font-semibold text-sm" id="dash-avatar">H</div>
+          <div class="overflow-hidden">
+            <p id="dash-user-name" class="text-xs font-semibold text-white truncate">Fotografer</p>
+            <p id="dash-user-email" class="text-[11px] text-zinc-500 truncate">email@studio.com</p>
+          </div>
+        </div>
+        <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-red-500/15 hover:text-red-400 text-zinc-400 text-xs font-medium transition flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <header class="lg:hidden sticky top-0 z-30 glass-dark border-b border-white/5 pt-safe px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950">
+          <i data-lucide="aperture" class="w-4 h-4"></i>
+        </div>
+        <span class="font-serif text-base tracking-[0.14em] font-semibold">HFZ STUDIO</span>
+      </div>
+      <button onclick="openCreateProjectModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold flex items-center gap-1.5">
+        <i data-lucide="plus" class="w-4 h-4"></i> Proyek Baru
+      </button>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+      <div id="dash-tab-projects" class="dash-tab-pane animate-fade-up">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Galeri Proyek</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Kelola seleksi foto klien, batas waktu akses, dan link Google Drive.</p>
+          </div>
+          <button onclick="openCreateProjectModal()" class="hidden sm:inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm shadow-lg shadow-gold-500/20 hover:scale-[1.02] transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Buat Galeri Baru
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Total Galeri</p>
+            <p id="stat-total-projects" class="text-2xl font-serif font-semibold text-white mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Galeri Aktif</p>
+            <p id="stat-active-projects" class="text-2xl font-serif font-semibold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Terkunci / Selesai</p>
+            <p id="stat-locked-projects" class="text-2xl font-serif font-semibold text-gold-400 mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Status Paket</p>
+            <p id="stat-plan-name" class="text-2xl font-serif font-semibold text-gold-400 mt-1">Free</p>
+          </div>
+        </div>
+
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        </div>
+      </div>
+
+      <div id="dash-tab-branding" class="dash-tab-pane hidden animate-fade-up">
+        <div class="mb-6">
+          <h2 class="font-serif text-2xl sm:text-3xl text-white">Branding Studio</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Identitas ini akan ditampilkan pada header galeri klien dan format WhatsApp.</p>
+        </div>
+        <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 max-w-2xl">
+          <form onsubmit="saveBrandingSettings(event)" class="space-y-5">
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-2">Nama Studio</label>
+              <input id="brand-name" type="text" required placeholder="Contoh: HFZ Studio Photography" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500 transition">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-2">URL Logo Studio (Opsional)</label>
+              <input id="brand-logo" type="url" placeholder="https://..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500 transition">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-300 mb-2">Nomor WhatsApp (Format 628xxx)</label>
+              <input id="brand-wa" type="tel" required placeholder="6281234567890" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500 transition">
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm hover:opacity-95 transition flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan Branding
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div id="dash-tab-admin" class="dash-tab-pane hidden animate-fade-up">
+        <div class="mb-6">
+          <h2 class="font-serif text-2xl sm:text-3xl text-white">Panel Super Admin</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Kelola daftar pengguna HFZ STUDIO dan ubah status paket (`free` / `pro`).</p>
+        </div>
+        <div class="bg-obsidian-900 border border-white/10 rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-obsidian-950/70 border-b border-white/10 text-xs uppercase text-zinc-400">
+                <tr>
+                  <th class="p-4">Studio / Email</th>
+                  <th class="p-4">Paket</th>
+                  <th class="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-white/5">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-dark border-t border-white/10 pb-safe px-4">
+      <div class="flex items-center justify-around h-16">
+        <button onclick="switchDashTab('projects')" class="flex flex-col items-center gap-1 text-gold-400 text-[11px] font-medium">
+          <i data-lucide="folder-kanban" class="w-5 h-5"></i> Proyek
+        </button>
+        <button onclick="switchDashTab('branding')" class="flex flex-col items-center gap-1 text-zinc-400 text-[11px] font-medium">
+          <i data-lucide="palette" class="w-5 h-5"></i> Branding
+        </button>
+        <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-zinc-400 text-[11px] font-medium">
+          <i data-lucide="log-out" class="w-5 h-5"></i> Keluar
+        </button>
+      </div>
+    </nav>
+  </section>
+
+  <section id="view-client" class="hidden min-h-screen flex flex-col">
+    <div id="client-lock-screen" class="hidden fixed inset-0 z-50 bg-obsidian-950 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm glass-dark rounded-3xl p-7 text-center border border-white/10">
+        <div class="w-14 h-14 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-center justify-center mx-auto mb-4 text-gold-400">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <h2 class="font-serif text-2xl text-white">Galeri Terkunci</h2>
+        <p class="text-xs text-zinc-400 mt-1 mb-5">Masukkan kata sandi dari fotografer untuk membuka galeri ini.</p>
+        <form onsubmit="verifyClientPassword(event)" class="space-y-4">
+          <input id="client-password-input" type="password" required placeholder="Kata Sandi Galeri" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white text-center focus:outline-none focus:border-gold-500">
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm">
+            Buka Galeri
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="client-expired-screen" class="hidden fixed inset-0 z-50 bg-obsidian-950 flex items-center justify-center p-4">
+      <div class="w-full max-w-md glass-dark rounded-3xl p-8 text-center border border-white/10">
+        <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-5 text-red-400">
+          <i data-lucide="clock-alert" class="w-8 h-8"></i>
+        </div>
+        <h2 class="font-serif text-2xl text-white">Masa Akses Galeri Telah Berakhir</h2>
+        <p class="text-sm text-zinc-400 mt-2 mb-6">Link galeri ini sudah melewati batas waktu yang ditentukan oleh studio. Hubungi fotografer untuk perpanjangan akses.</p>
+        <a id="expired-wa-link" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
+          <i data-lucide="message-circle" class="w-5 h-5"></i> Minta Perpanjangan via WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <header class="sticky top-0 z-30 gallery-glass glass-dark border-b border-white/10 pt-safe">
+      <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950 shrink-0">
+            <i data-lucide="aperture" class="w-4 h-4"></i>
+          </div>
+          <div class="truncate">
+            <p id="client-studio-name" class="text-[10px] uppercase tracking-[0.2em] text-gold-400 font-semibold truncate">HFZ STUDIO</p>
+            <h1 id="client-gallery-title" class="font-serif text-sm sm:text-base font-semibold truncate">The Gallery</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="toggleClientTheme()" title="Ganti Tema Terang/Gelap" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gold-400 transition">
+            <i id="client-theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+          <button onclick="openDownloadModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4 text-gold-400"></i>
+            <span class="hidden sm:inline">Unduh</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto px-4 pt-5 pb-3">
+      <div class="gallery-surface bg-obsidian-900 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-gold-500/10 text-gold-400">
+            <i data-lucide="timer" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-[11px] gallery-muted text-zinc-400 uppercase tracking-wider">Sisa Waktu Akses</p>
+            <p id="client-countdown" class="font-mono text-sm sm:text-base font-semibold text-gold-400">--h : --j : --m : --d</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 p-1 rounded-xl bg-black/20 border border-white/5 self-start sm:self-auto">
+          <button onclick="setClientFilter('all')" class="client-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-obsidian-950 transition" data-filter="all">Semua</button>
+          <button onclick="setClientFilter('selected')" class="client-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium gallery-muted text-zinc-400 hover:text-white transition" data-filter="selected">Terpilih</button>
+          <button onclick="setClientFilter('unselected')" class="client-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium gallery-muted text-zinc-400 hover:text-white transition" data-filter="unselected">Belum</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 pb-32">
+      <div id="client-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      </div>
+    </main>
+
+    <footer id="client-free-watermark" class="text-center py-6 pb-28 text-[11px] gallery-muted text-zinc-500">
+      Powered by <span class="text-gold-400 font-semibold tracking-widest">HFZ STUDIO</span>
+    </footer>
+
+    <div id="client-floating-bar" class="fixed bottom-4 left-4 right-4 z-40 mb-safe">
+      <div class="max-w-3xl mx-auto gallery-glass glass-dark rounded-2xl p-3 sm:px-5 shadow-2xl border border-gold-500/30 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs sm:text-sm font-semibold">
+            Terpilih: <span id="float-selected-count" class="text-gold-400 font-bold">0</span> / <span id="float-quota">20</span>
+          </p>
+          <p id="float-extra-cost" class="text-[11px] text-amber-400 hidden"></p>
+        </div>
+        <button id="btn-submit-selection" onclick="confirmSubmitToWhatsApp()" class="px-4 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-xs sm:text-sm shadow-lg shadow-gold-500/20 flex items-center gap-2 shrink-0 hover:scale-[1.02] transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim ke WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-[95] bg-black/95 flex flex-col justify-between">
+    <div class="flex items-center justify-between p-4 pt-safe">
+      <p id="lightbox-filename" class="text-xs sm:text-sm text-zinc-300 font-mono truncate max-w-[60vw]">IMG_0001.JPG</p>
+      <div class="flex items-center gap-2">
+        <button onclick="shareCurrentPhoto()" title="Bagikan ke WhatsApp" class="p-2.5 rounded-xl bg-white/10 text-emerald-400 hover:bg-white/20 transition">
+          <i data-lucide="share-2" class="w-5 h-5"></i>
+        </button>
+        <button onclick="closeLightbox()" class="p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 flex items-center justify-center px-2 overflow-hidden" id="lightbox-stage">
+      <button onclick="navigateLightbox(-1)" class="hidden sm:flex absolute left-4 z-10 p-3 rounded-full bg-black/60 border border-white/15 text-white hover:text-gold-400 transition">
+        <i data-lucide="chevron-left" class="w-6 h-6"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] max-w-full object-contain rounded-xl protected-img transition-transform duration-300">
+      <button onclick="navigateLightbox(1)" class="hidden sm:flex absolute right-4 z-10 p-3 rounded-full bg-black/60 border border-white/15 text-white hover:text-gold-400 transition">
+        <i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div class="p-4 pb-safe flex items-center justify-center gap-3">
+      <button id="lightbox-select-btn" onclick="toggleSelectCurrentLightbox()" class="px-6 py-3 rounded-2xl bg-gold-500 text-obsidian-950 font-semibold text-sm flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i> Pilih Foto Ini
+      </button>
+      <button onclick="openNoteModalFromLightbox()" class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-sm font-medium flex items-center gap-2">
+        <i data-lucide="message-square-plus" class="w-5 h-5 text-gold-400"></i> Catatan
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDQ6nMgc0YS_ovHicClJL0ajp2u49lWohA",
+      authDomain: "hfz-studio-b9a31.firebaseapp.com",
+      projectId: "hfz-studio-b9a31",
+      storageBucket: "hfz-studio-b9a31.firebasestorage.app",
+      messagingSenderId: "268065340130",
+      appId: "1:268065340130:web:4d58f0c4c8184603e1bcbb",
+      measurementId: "G-YKLXJRB88R"
+    };
+    const GOOGLE_DRIVE_API_KEY = "YOUR_GOOGLE_DRIVE_API_KEY";
+    const SUPER_ADMIN_EMAIL = "admin@hfzstudio.com";
+
+    (function enforceNoZoom() {
+      document.addEventListener('gesturestart', (e) => {
+        if (!e.target.closest('#lightbox-stage')) e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1 && !e.target.closest('#lightbox-stage')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('wheel', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.target.closest('#lightbox-stage')) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target.classList.contains('protected-img')) {
+          e.preventDefault();
+          showToast('Pratinjau foto dilindungi oleh HFZ STUDIO', 'warning');
+        }
+      });
+    })();
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-500/40 text-emerald-300',
+        error: 'border-red-500/40 text-red-300',
+        warning: 'border-amber-500/40 text-amber-300',
+        info: 'border-gold-500/40 text-gold-300'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'sparkles'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto glass-dark border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm modal-card-in`;
+      toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="text-white text-xs sm:text-sm">${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openCustomModal(htmlContent, maxWidthClass = 'max-w-md') {
+      const backdrop = document.getElementById('custom-modal-backdrop');
+      const box = document.getElementById('custom-modal-box');
+      box.className = `w-full ${maxWidthClass} glass-dark rounded-3xl p-6 shadow-2xl border border-white/10 modal-card-in max-h-[90vh] overflow-y-auto`;
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCustomModal() {
+      const backdrop = document.getElementById('custom-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('custom-modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'custom-modal-backdrop') closeCustomModal();
+    });
+
+    const DEMO_PHOTOS = [
+      { id: 'p1', name: 'HFZ_0101.JPG', url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p2', name: 'HFZ_0102.JPG', url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p3', name: 'HFZ_0103.JPG', url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p4', name: 'HFZ_0104.JPG', url: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p5', name: 'HFZ_0105.JPG', url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p6', name: 'HFZ_0106.JPG', url: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p7', name: 'HFZ_0107.JPG', url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80' },
+      { id: 'p8', name: 'HFZ_0108.JPG', url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?auto=format&fit=crop&w=900&q=80' }
+    ];
+
+    let appState = {
+      user: null,
+      branding: {
+        name: 'HFZ STUDIO',
+        logo: '',
+        wa: '6281234567890'
+      },
+      projects: [
+        {
+          id: 'raka-nadya',
+          title: 'The Wedding of Raka & Nadya',
+          driveFolderId: 'DEMO_FOLDER',
+          quota: 4,
+          extraFee: 25000,
+          watermark: true,
+          password: '',
+          mode: 'selection',
+          locked: false,
+          expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+          selectedIds: ['p1', 'p3'],
+          notes: { p1: 'Tolong cerahkan sedikit area wajah' }
+        }
+      ],
+      adminUsers: [
+        { email: 'owner@hfzstudio.com', studio: 'HFZ STUDIO', plan: 'pro' },
+        { email: 'budi.photo@gmail.com', studio: 'Budi Lens', plan: 'free' }
+      ],
+      activeGallery: null,
+      activePhotos: [],
+      clientFilter: 'all',
+      lightboxIndex: 0,
+      countdownTimer: null
+    };
+
+    function showView(viewId) {
+      ['view-landing', 'view-dashboard', 'view-client'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const galleryId = params.get('gallery');
+
+      setTimeout(() => {
+        const loader = document.getElementById('loading-screen');
+        loader.style.opacity = '0';
+        setTimeout(() => loader.classList.add('hidden'), 500);
+
+        if (galleryId) {
+          openClientGalleryById(galleryId);
+        } else {
+          showView('view-landing');
+        }
+      }, 650);
+    });
+
+    function openAuthModal() {
+      openCustomModal(`
+        <div class="text-center mb-5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950 mx-auto mb-3">
+            <i data-lucide="aperture" class="w-6 h-6"></i>
+          </div>
+          <h3 class="font-serif text-2xl text-white">Masuk ke HFZ STUDIO</h3>
+          <p class="text-xs text-zinc-400 mt-1">Kelola galeri klien & branding studio Anda.</p>
+        </div>
+        <form onsubmit="handleAuthLogin(event)" class="space-y-4">
+          <input id="auth-email" type="email" required value="admin@hfzstudio.com" placeholder="Email Studio" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500">
+          <input id="auth-password" type="password" required value="password123" placeholder="Kata Sandi" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500">
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm hover:opacity-95 transition">
+            Masuk Dashboard
+          </button>
+        </form>
+        <div class="mt-4 pt-4 border-t border-white/10">
+          <button onclick="quickGoogleDemoLogin()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-medium flex items-center justify-center gap-2 transition">
+            <i data-lucide="chrome" class="w-4 h-4 text-gold-400"></i> Lanjutkan dengan Google Sign-In
+          </button>
+        </div>
+      `);
+    }
+
+    function handleAuthLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      loginSuccess(email);
+    }
+
+    function quickGoogleDemoLogin() {
+      loginSuccess(SUPER_ADMIN_EMAIL);
+    }
+
+    function loginSuccess(email) {
+      const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+      appState.user = {
+        email,
+        name: isSuperAdmin ? 'HFZ Owner' : email.split('@')[0],
+        plan: isSuperAdmin ? 'pro' : 'free',
+        isSuperAdmin
+      };
+      closeCustomModal();
+      document.getElementById('dash-user-name').textContent = appState.user.name;
+      document.getElementById('dash-user-email').textContent = appState.user.email;
+      document.getElementById('dash-avatar').textContent = appState.user.name[0].toUpperCase();
+      document.getElementById('sidebar-plan-badge').textContent = appState.user.plan === 'pro' ? 'Pro Plan' : 'Free Plan';
+      document.getElementById('stat-plan-name').textContent = appState.user.plan.toUpperCase();
+      document.getElementById('nav-admin-btn').classList.toggle('hidden', !isSuperAdmin);
+
+      renderDashboardProjects();
+      renderAdminUsers();
+      showView('view-dashboard');
+      showToast(`Selamat datang kembali, ${appState.user.name}!`, 'success');
+    }
+
+    function handleLogout() {
+      appState.user = null;
+      showView('view-landing');
+      showToast('Anda telah keluar dari studio', 'info');
+    }
+
+    function switchDashTab(tab) {
+      document.querySelectorAll('.dash-tab-pane').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`dash-tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.dash-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20'
+          : 'dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white';
+      });
+      lucide.createIcons();
+    }
+
+    function extractDriveFolderId(url) {
+      const match = url.match(/[-\w]{25,}/);
+      return match ? match[0] : url.trim();
+    }
+
+    function renderDashboardProjects() {
+      const grid = document.getElementById('projects-grid');
+      const total = appState.projects.length;
+      const locked = appState.projects.filter(p => p.locked).length;
+      const active = total - locked;
+
+      document.getElementById('stat-total-projects').textContent = total;
+      document.getElementById('stat-active-projects').textContent = active;
+      document.getElementById('stat-locked-projects').textContent = locked;
+
+      grid.innerHTML = appState.projects.map(p => {
+        const expired = Date.now() > p.expiresAt;
+        const statusBadge = expired
+          ? `<span class="px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-[10px] font-semibold">Kedaluwarsa</span>`
+          : p.locked
+            ? `<span class="px-2.5 py-1 rounded-full bg-gold-500/10 text-gold-400 border border-gold-500/20 text-[10px] font-semibold">Terkunci</span>`
+            : `<span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">Aktif</span>`;
+
+        return `
+          <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-5 flex flex-col justify-between gap-4 hover:border-gold-500/30 transition">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="font-serif text-lg text-white">${p.title}</h3>
+                  <p class="text-[11px] text-zinc-400 mt-1">Kuota: ${p.quota} foto • Terpilih: <span class="text-gold-400 font-semibold">${p.selectedIds.length}</span></p>
+                </div>
+                ${statusBadge}
+              </div>
+              <div class="mt-3 flex flex-wrap gap-2 text-[10px] text-zinc-400">
+                <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-white/5">Ekstra: Rp ${Number(p.extraFee).toLocaleString('id-ID')}/foto</span>
+                <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-white/5">${p.watermark ? 'Watermark ON' : 'Watermark OFF'}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/5">
+              <button onclick="openClientGalleryById('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="external-link" class="w-3.5 h-3.5 text-gold-400"></i> Buka
+              </button>
+              <button onclick="copyClientLink('${p.id}')" class="flex-1 py-2 px-3 rounded-xl bg-gold-500/10 hover:bg-gold-500/20 text-xs font-medium text-gold-400 border border-gold-500/20 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i> Salin Link
+              </button>
+              <button onclick="exportLightroom('${p.id}')" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition" title="Export Lightroom / Capture One">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> LR
+              </button>
+              <button onclick="toggleLockProject('${p.id}')" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition" title="Kunci/Buka">
+                <i data-lucide="${p.locked ? 'unlock' : 'lock'}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openCreateProjectModal() {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif text-xl text-white">Buat Galeri Baru</h3>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleCreateProject(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Nama Klien / Acara</label>
+            <input id="proj-title" type="text" required placeholder="Contoh: Prewedding Dimas & Sari" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Link Folder Google Drive (Publik)</label>
+            <input id="proj-drive" type="text" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Kuota Foto</label>
+              <input id="proj-quota" type="number" value="20" min="1" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Tarif Foto Ekstra (Rp)</label>
+              <input id="proj-fee" type="number" value="25000" min="0" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Batas Waktu Akses</label>
+              <select id="proj-expiry" class="hfz-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+                <option value="3">3 Hari</option>
+                <option value="7" selected>7 Hari</option>
+                <option value="14">14 Hari</option>
+                <option value="30">30 Hari</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1.5">Kata Sandi (Opsional)</label>
+              <input id="proj-password" type="text" placeholder="Kosongkan jika bebas" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-zinc-300">Proteksi Watermark Overlay</span>
+            <label class="hfz-toggle">
+              <input id="proj-watermark" type="checkbox" checked>
+              <span class="hfz-toggle-track"><span class="hfz-toggle-thumb"></span></span>
+            </label>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm mt-2">
+            Simpan & Buat Galeri
+          </button>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function handleCreateProject(e) {
+      e.preventDefault();
+      if (appState.user.plan === 'free' && appState.projects.length >= 2) {
+        showToast('Akun Free maksimal 2 galeri aktif. Upgrade ke Pro!', 'warning');
+        return;
+      }
+      const title = document.getElementById('proj-title').value.trim();
+      const driveId = extractDriveFolderId(document.getElementById('proj-drive').value || 'DEMO_FOLDER');
+      const quota = parseInt(document.getElementById('proj-quota').value, 10) || 20;
+      const extraFee = parseInt(document.getElementById('proj-fee').value, 10) || 0;
+      const days = parseInt(document.getElementById('proj-expiry').value, 10) || 7;
+      const password = document.getElementById('proj-password').value.trim();
+      const watermark = document.getElementById('proj-watermark').checked;
+
+      const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Math.floor(Math.random() * 999);
+      appState.projects.unshift({
+        id,
+        title,
+        driveFolderId: driveId,
+        quota,
+        extraFee,
+        watermark,
+        password,
+        mode: 'selection',
+        locked: false,
+        expiresAt: Date.now() + days * 24 * 60 * 60 * 1000,
+        selectedIds: [],
+        notes: {}
+      });
+      closeCustomModal();
+      renderDashboardProjects();
+      showToast('Galeri proyek baru berhasil dibuat!', 'success');
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function copyClientLink(projectId) {
+      const url = `${window.location.origin}${window.location.pathname}?gallery=${projectId}`;
+      copyTextSafe(url);
+      showToast('Link galeri klien berhasil disalin!', 'success');
+    }
+
+    function exportLightroom(projectId) {
+      const p = appState.projects.find(x => x.id === projectId);
+      if (!p || p.selectedIds.length === 0) {
+        showToast('Belum ada foto yang dipilih klien', 'warning');
+        return;
+      }
+      const names = p.selectedIds
+        .map(id => DEMO_PHOTOS.find(ph => ph.id === id)?.name || id)
+        .map(n => n.replace(/\.[^/.]+$/, ''))
+        .join(', ');
+      copyTextSafe(names);
+      showToast(`Export Lightroom disalin: ${names}`, 'info');
+    }
+
+    function toggleLockProject(projectId) {
+      const p = appState.projects.find(x => x.id === projectId);
+      if (!p) return;
+      p.locked = !p.locked;
+      renderDashboardProjects();
+      showToast(p.locked ? 'Galeri dikunci' : 'Galeri dibuka kembali', 'info');
+    }
+
+    function saveBrandingSettings(e) {
+      e.preventDefault();
+      appState.branding.name = document.getElementById('brand-name').value.trim();
+      appState.branding.logo = document.getElementById('brand-logo').value.trim();
+      appState.branding.wa = document.getElementById('brand-wa').value.trim();
+      showToast('Pengaturan Branding Studio disimpan!', 'success');
+    }
+
+    function renderAdminUsers() {
+      const tbody = document.getElementById('admin-users-tbody');
+      tbody.innerHTML = appState.adminUsers.map((u, idx) => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="p-4">
+            <p class="font-semibold text-white text-xs sm:text-sm">${u.studio}</p>
+            <p class="text-[11px] text-zinc-400">${u.email}</p>
+          </td>
+          <td class="p-4">
+            <span class="px-2.5 py-1 rounded-full text-[10px] uppercase font-bold ${u.plan === 'pro' ? 'bg-gold-500/20 text-gold-400 border border-gold-500/30' : 'bg-white/10 text-zinc-300'}">${u.plan}</span>
+          </td>
+          <td class="p-4 text-right">
+            <button onclick="toggleUserPlan(${idx})" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold-500 hover:text-obsidian-950 text-xs font-medium transition">
+              Ubah ke ${u.plan === 'pro' ? 'Free' : 'Pro'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleUserPlan(idx) {
+      const u = appState.adminUsers[idx];
+      u.plan = u.plan === 'pro' ? 'free' : 'pro';
+      renderAdminUsers();
+      showToast(`Paket ${u.studio} diubah ke ${u.plan.toUpperCase()}`, 'success');
+    }
+
+    function openDemoClientGallery() {
+      openClientGalleryById(appState.projects[0].id);
+    }
+
+    function openClientGalleryById(id) {
+      const project = appState.projects.find(p => p.id === id) || appState.projects[0];
+      appState.activeGallery = project;
+      appState.activePhotos = DEMO_PHOTOS;
+
+      document.getElementById('client-studio-name').textContent = appState.branding.name;
+      document.getElementById('client-gallery-title').textContent = project.title;
+      document.getElementById('float-quota').textContent = project.quota;
+
+      document.getElementById('client-lock-screen').classList.add('hidden');
+      document.getElementById('client-expired-screen').classList.add('hidden');
+
+      showView('view-client');
+
+      if (Date.now() > project.expiresAt) {
+        const waMsg = encodeURIComponent(`Halo ${appState.branding.name}, mohon perpanjang masa akses galeri "${project.title}".`);
+        document.getElementById('expired-wa-link').href = `https://wa.me/${appState.branding.wa}?text=${waMsg}`;
+        document.getElementById('client-expired-screen').classList.remove('hidden');
+        return;
+      }
+
+      if (project.password) {
+        document.getElementById('client-lock-screen').classList.remove('hidden');
+      }
+
+      startClientCountdown(project.expiresAt);
+      renderSkeletonThenPhotos();
+      updateClientFloatingBar();
+    }
+
+    function verifyClientPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('client-password-input').value;
+      if (input === appState.activeGallery.password) {
+        document.getElementById('client-lock-screen').classList.add('hidden');
+        showToast('Akses galeri terbuka!', 'success');
+      } else {
+        showToast('Kata sandi salah, silakan coba lagi', 'error');
+      }
+    }
+
+    function startClientCountdown(expiresAt) {
+      if (appState.countdownTimer) clearInterval(appState.countdownTimer);
+      const el = document.getElementById('client-countdown');
+      const tick = () => {
+        const diff = expiresAt - Date.now();
+        if (diff <= 0) {
+          el.textContent = '00h : 00j : 00m : 00d';
+          clearInterval(appState.countdownTimer);
+          return;
+        }
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        el.textContent = `${String(d).padStart(2,'0')}h : ${String(h).padStart(2,'0')}j : ${String(m).padStart(2,'0')}m : ${String(s).padStart(2,'0')}d`;
+      };
+      tick();
+      appState.countdownTimer = setInterval(tick, 1000);
+    }
+
+    function renderSkeletonThenPhotos() {
+      const grid = document.getElementById('client-photos-grid');
+      grid.innerHTML = Array(8).fill(0).map(() => `
+        <div class="rounded-2xl aspect-[4/5] skeleton"></div>
+      `).join('');
+
+      setTimeout(() => {
+        renderClientPhotos();
+      }, 450);
+    }
+
+    function setClientFilter(filter) {
+      appState.clientFilter = filter;
+      document.querySelectorAll('.client-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'client-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold-500 text-obsidian-950 transition'
+          : 'client-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium gallery-muted text-zinc-400 hover:text-white transition';
+      });
+      renderClientPhotos();
+    }
+
+    function renderClientPhotos() {
+      const grid = document.getElementById('client-photos-grid');
+      const g = appState.activeGallery;
+      const list = appState.activePhotos.filter(photo => {
+        const isSel = g.selectedIds.includes(photo.id);
+        if (appState.clientFilter === 'selected') return isSel;
+        if (appState.clientFilter === 'unselected') return !isSel;
+        return true;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-zinc-500 text-sm">Tidak ada foto pada filter ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((photo, idx) => {
+        const isSelected = g.selectedIds.includes(photo.id);
+        const hasNote = Boolean(g.notes[photo.id]);
+        return `
+          <div class="group relative rounded-2xl overflow-hidden aspect-[4/5] bg-obsidian-900 border ${isSelected ? 'border-gold-500 ring-2 ring-gold-500/30' : 'border-white/10'} animate-fade-up" style="animation-delay:${idx * 0.04}s">
+            <img src="${photo.url}" alt="${photo.name}" onclick="openLightbox('${photo.id}')" class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition duration-500 protected-img">
+            ${g.watermark ? `<div class="watermark-overlay"><span>${appState.branding.name}</span></div>` : ''}
+            <button onclick="toggleSelectPhoto('${photo.id}')" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center transition shadow-lg ${isSelected ? 'bg-gold-500 text-obsidian-950' : 'bg-black/55 text-white border border-white/25 hover:bg-gold-500/80'}">
+              <i data-lucide="${isSelected ? 'check' : 'plus'}" class="w-4 h-4 stroke-[2.5]"></i>
+            </button>
+            <button onclick="openPhotoNoteModal('${photo.id}')" class="absolute bottom-2.5 left-2.5 px-2.5 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/15 text-[11px] text-white flex items-center gap-1 hover:border-gold-500/50 transition">
+              <i data-lucide="message-square" class="w-3.5 h-3.5 ${hasNote ? 'text-gold-400' : 'text-zinc-300'}"></i>
+              ${hasNote ? 'Catatan' : ''}
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleSelectPhoto(photoId) {
+      const g = appState.activeGallery;
+      if (g.locked) {
+        showToast('Galeri ini sudah dikunci', 'warning');
+        return;
+      }
+      const idx = g.selectedIds.indexOf(photoId);
+      if (idx >= 0) {
+        g.selectedIds.splice(idx, 1);
+      } else {
+        g.selectedIds.push(photoId);
+      }
+      updateClientFloatingBar();
+      renderClientPhotos();
+    }
+
+    function updateClientFloatingBar() {
+      const g = appState.activeGallery;
+      const count = g.selectedIds.length;
+      document.getElementById('float-selected-count').textContent = count;
+      const extraEl = document.getElementById('float-extra-cost');
+      if (count > g.quota) {
+        const extra = count - g.quota;
+        const cost = extra * g.extraFee;
+        extraEl.textContent = `+${extra} foto tambahan (Est. Rp ${cost.toLocaleString('id-ID')})`;
+        extraEl.classList.remove('hidden');
+      } else {
+        extraEl.classList.add('hidden');
+      }
+    }
+
+    function openPhotoNoteModal(photoId) {
+      const g = appState.activeGallery;
+      const photo = appState.activePhotos.find(p => p.id === photoId);
+      const currentNote = g.notes[photoId] || '';
+      openCustomModal(`
+        <h3 class="font-serif text-xl text-white mb-1">Catatan Revisi</h3>
+        <p class="text-xs text-zinc-400 mb-4">File: <span class="font-mono text-gold-400">${photo.name}</span></p>
+        <textarea id="photo-note-textarea" rows="4" placeholder="Contoh: Cerahkan warna kulit, crop sedikit bagian kiri..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">${currentNote}</textarea>
+        <div class="flex gap-2 mt-4">
+          <button onclick="closeCustomModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 text-zinc-300 text-xs font-semibold">Batal</button>
+          <button onclick="savePhotoNote('${photoId}')" class="flex-1 py-2.5 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold">Simpan Catatan</button>
+        </div>
+      `);
+    }
+
+    function savePhotoNote(photoId) {
+      const val = document.getElementById('photo-note-textarea').value.trim();
+      if (val) {
+        appState.activeGallery.notes[photoId] = val;
+      } else {
+        delete appState.activeGallery.notes[photoId];
+      }
+      closeCustomModal();
+      renderClientPhotos();
+      showToast('Catatan foto tersimpan', 'success');
+    }
+
+    function toggleClientTheme() {
+      document.body.classList.toggle('client-light-mode');
+      const isLight = document.body.classList.contains('client-light-mode');
+      const icon = document.getElementById('client-theme-icon');
+      icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+      lucide.createIcons();
+    }
+
+    function openLightbox(photoId) {
+      appState.lightboxIndex = appState.activePhotos.findIndex(p => p.id === photoId);
+      updateLightboxUI();
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    function navigateLightbox(dir) {
+      const len = appState.activePhotos.length;
+      appState.lightboxIndex = (appState.lightboxIndex + dir + len) % len;
+      updateLightboxUI();
+    }
+
+    function updateLightboxUI() {
+      const photo = appState.activePhotos[appState.lightboxIndex];
+      document.getElementById('lightbox-img').src = photo.url;
+      document.getElementById('lightbox-filename').textContent = photo.name;
+      const isSel = appState.activeGallery.selectedIds.includes(photo.id);
+      const btn = document.getElementById('lightbox-select-btn');
+      btn.innerHTML = `<i data-lucide="${isSel ? 'check-circle-2' : 'circle'}" class="w-5 h-5"></i> ${isSel ? 'Batalkan Pilihan' : 'Pilih Foto Ini'}`;
+      lucide.createIcons();
+    }
+
+    function toggleSelectCurrentLightbox() {
+      const photo = appState.activePhotos[appState.lightboxIndex];
+      toggleSelectPhoto(photo.id);
+      updateLightboxUI();
+    }
+
+    function openNoteModalFromLightbox() {
+      const photo = appState.activePhotos[appState.lightboxIndex];
+      openPhotoNoteModal(photo.id);
+    }
+
+    async function shareCurrentPhoto() {
+      const photo = appState.activePhotos[appState.lightboxIndex];
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: appState.activeGallery.title,
+            text: `Lihat foto ${photo.name} dari ${appState.branding.name}`,
+            url: photo.url
+          });
+        } catch (err) {}
+      } else {
+        copyTextSafe(photo.url);
+        showToast('Link foto disalin untuk dibagikan ke WhatsApp!', 'info');
+      }
+    }
+
+    let touchStartX = 0;
+    document.getElementById('lightbox-stage').addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.getElementById('lightbox-stage').addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) navigateLightbox(diff > 0 ? -1 : 1);
+    }, { passive: true });
+
+    function openDownloadModal() {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif text-xl text-white">Unduh Foto Galeri</h3>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <p class="text-xs text-zinc-400 mb-5">Pilih metode pengunduhan yang paling nyaman untuk perangkat Anda.</p>
+        <div class="space-y-3">
+          <button onclick="downloadAsZip()" class="w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-3.5 transition">
+            <div class="p-2.5 rounded-xl bg-gold-500/15 text-gold-400"><i data-lucide="file-archive" class="w-5 h-5"></i></div>
+            <div>
+              <p class="text-sm font-semibold text-white">Download sebagai File ZIP</p>
+              <p class="text-[11px] text-zinc-400">Cocok untuk PC / Laptop sekaligus.</p>
+            </div>
+          </button>
+          <button onclick="downloadSequential()" class="w-full p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-3.5 transition">
+            <div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400"><i data-lucide="smartphone" class="w-5 h-5"></i></div>
+            <div>
+              <p class="text-sm font-semibold text-white">Simpan Langsung ke Galeri</p>
+              <p class="text-[11px] text-zinc-400">Auto-Save berurutan untuk HP Android & iOS.</p>
+            </div>
+          </button>
+        </div>
+        <div id="zip-progress-wrap" class="hidden mt-5">
+          <div class="flex justify-between text-[11px] text-zinc-400 mb-1.5">
+            <span>Memproses ZIP...</span>
+            <span id="zip-progress-text">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden">
+            <div id="zip-progress-bar" class="h-full bg-gradient-to-r from-gold-500 to-gold-400 w-0 transition-all duration-300"></div>
+          </div>
+        </div>
+      `);
+    }
+
+    async function downloadAsZip() {
+      const wrap = document.getElementById('zip-progress-wrap');
+      const bar = document.getElementById('zip-progress-bar');
+      const txt = document.getElementById('zip-progress-text');
+      wrap.classList.remove('hidden');
+
+      const zip = new JSZip();
+      const photos = appState.activePhotos;
+      for (let i = 0; i < photos.length; i++) {
+        try {
+          const res = await fetch(photos[i].url);
+          const blob = await res.blob();
+          zip.file(photos[i].name, blob);
+        } catch (err) {}
+        const pct = Math.round(((i + 1) / photos.length) * 100);
+        bar.style.width = pct + '%';
+        txt.textContent = pct + '%';
+      }
+      const content = await zip.generateAsync({ type: 'blob' });
+      saveAs(content, `${appState.activeGallery.title.replace(/\s+/g, '_')}.zip`);
+      showToast('File ZIP siap & sedang diunduh!', 'success');
+    }
+
+    function downloadSequential() {
+      closeCustomModal();
+      showToast('Memulai unduhan berurutan ke perangkat Anda...', 'info');
+      appState.activePhotos.forEach((p, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = p.url;
+          a.download = p.name;
+          a.target = '_blank';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }, idx * 800);
+      });
+    }
+
+    function confirmSubmitToWhatsApp() {
+      const g = appState.activeGallery;
+      if (g.selectedIds.length === 0) {
+        showToast('Pilih minimal 1 foto terlebih dahulu!', 'warning');
+        return;
+      }
+      const extraCount = Math.max(0, g.selectedIds.length - g.quota);
+      const extraCost = extraCount * g.extraFee;
+
+      openCustomModal(`
+        <h3 class="font-serif text-xl text-white mb-2">Kunci & Kirim ke WhatsApp?</h3>
+        <p class="text-xs text-zinc-400 mb-4">Setelah dikirim, pilihan Anda akan dikunci dan laporan rapi akan terbuka di WhatsApp fotografer.</p>
+        <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 text-xs space-y-1.5 mb-5">
+          <div class="flex justify-between"><span class="text-zinc-400">Total Foto Dipilih</span><span class="text-gold-400 font-bold">${g.selectedIds.length} foto</span></div>
+          <div class="flex justify-between"><span class="text-zinc-400">Foto Tambahan</span><span class="text-white">${extraCount} foto</span></div>
+          ${extraCount > 0 ? `<div class="flex justify-between pt-1 border-t border-white/10"><span class="text-zinc-400">Estimasi Biaya Ekstra</span><span class="text-amber-400 font-bold">Rp ${extraCost.toLocaleString('id-ID')}</span></div>` : ''}
+        </div>
+        <div class="flex gap-2">
+          <button onclick="closeCustomModal()" class="flex-1 py-3 rounded-xl bg-white/5 text-zinc-300 text-xs font-semibold">Cek Lagi</button>
+          <button onclick="executeSubmitToWhatsApp()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i> Kirim Sekarang
+          </button>
+        </div>
+      `);
+    }
+
+    function executeSubmitToWhatsApp() {
+      const g = appState.activeGallery;
+      g.locked = true;
+      closeCustomModal();
+
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 70, origin: { y: 0.65 }, colors: ['#f59e0b', '#fbbf24', '#ffffff'] });
+      }
+
+      const fileNames = g.selectedIds.map(id => {
+        const photo = appState.activePhotos.find(p => p.id === id);
+        const note = g.notes[id] ? ` (Catatan: ${g.notes[id]})` : '';
+        return `- ${photo ? photo.name : id}${note}`;
+      }).join('\n');
+
+      const extraCount = Math.max(0, g.selectedIds.length - g.quota);
+      const extraCost = extraCount * g.extraFee;
+
+      const text = encodeURIComponent(
+        `Halo *${appState.branding.name}*,\n\n` +
+        `Saya sudah selesai memilih foto untuk galeri *${g.title}*:\n` +
+        `Total Dipilih: *${g.selectedIds.length} foto* (Kuota: ${g.quota})\n` +
+        (extraCount > 0 ? `Tambahan: *${extraCount} foto* (Rp ${extraCost.toLocaleString('id-ID')})\n` : '') +
+        `\n*Daftar Foto:*\n${fileNames}\n\nTerima kasih!`
+      );
+
+      showToast('Pilihan dikunci! Membuka WhatsApp...', 'success');
+      setTimeout(() => {
+        window.open(`https://wa.me/${appState.branding.wa}?text=${text}`, '_blank');
+      }, 700);
+    }
+  </script>
+</body>
+</html>
