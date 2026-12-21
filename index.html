@@ -58,18 +58,28 @@
       --sar: env(safe-area-inset-right, 0px);
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100%;
-      overscroll-behavior-y: none;
+      overflow-x: hidden;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      background-color: #09090b;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: visible;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
-      touch-action: manipulation;
       background-color: #09090b;
       color: #f4f4f5;
-      overflow-x: hidden;
+      touch-action: pan-y;
     }
 
     body.client-light-mode {
@@ -256,7 +266,7 @@
     </div>
   </div>
 
-  <section id="view-landing" class="hidden min-h-screen flex flex-col bg-obsidian-950 relative overflow-hidden">
+  <section id="view-landing" class="hidden min-h-screen flex flex-col bg-obsidian-950 relative overflow-x-hidden">
     <div class="pointer-events-none absolute -top-40 -right-40 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl"></div>
     <div class="pointer-events-none absolute bottom-0 -left-40 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl"></div>
 
@@ -372,8 +382,11 @@
       </div>
 
       <nav class="flex-1 flex flex-col gap-1.5">
-        <button onclick="switchDashTab('projects')" class="dash-nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20" data-tab="projects">
-          <i data-lucide="folder-kanban" class="w-4 h-4"></i> Galeri Proyek
+        <button onclick="switchDashTab('projects')" class="dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20" data-tab="projects">
+          <i data-lucide="home" class="w-4 h-4"></i> Home
+        </button>
+        <button onclick="switchDashTab('pricing')" class="dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="pricing">
+          <i data-lucide="crown" class="w-4 h-4 text-gold-400"></i> Paket & Harga
         </button>
         <button onclick="switchDashTab('branding')" class="dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="branding">
           <i data-lucide="palette" class="w-4 h-4"></i> Branding Studio
@@ -444,6 +457,83 @@
         </div>
       </div>
 
+      <div id="dash-tab-pricing" class="dash-tab-pane hidden animate-fade-up">
+        <div class="mb-6">
+          <h2 class="font-serif text-2xl sm:text-3xl text-white">Paket & Harga</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Pilih paket sesuai kebutuhan studio Anda. Semua paket berbayar mendapatkan <span class="text-gold-400 font-semibold">Full Akses Semua Fitur</span>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-300 text-[10px] uppercase tracking-wider font-semibold">Gratis</span>
+              <h3 class="font-serif text-xl text-white mt-3">Starter</h3>
+              <p class="text-3xl font-bold text-white mt-2">Rp 0</p>
+              <p class="text-[11px] text-zinc-400 mt-1">Coba platform tanpa biaya</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Maksimal 2 Galeri Aktif</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Watermark HFZ STUDIO</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Integrasi Google Drive</li>
+              </ul>
+            </div>
+            <button onclick="showToast('Anda saat ini sudah dapat menggunakan paket Gratis.', 'info')" class="mt-6 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition">
+              Paket Saat Ini
+            </button>
+          </div>
+
+          <div class="bg-obsidian-900 border border-gold-500/30 rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-400 text-[10px] uppercase tracking-wider font-semibold border border-gold-500/20">Langganan</span>
+              <h3 class="font-serif text-xl text-white mt-3">Paket Bulanan</h3>
+              <p class="text-3xl font-bold text-gold-400 mt-2">Rp 15rb<span class="text-xs font-normal text-zinc-400">/bulan</span></p>
+              <p class="text-[11px] text-zinc-400 mt-1">Full akses semua fitur</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Unlimited Galeri Proyek</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Full White-Label (Tanpa Watermark)</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Export Lightroom & Batch ZIP</li>
+              </ul>
+            </div>
+            <button onclick="orderPackageViaWA('Paket 1 - Langganan 1 Bulan', 'Rp 15.000 / Bulan (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 text-xs font-semibold hover:opacity-95 transition flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Pilih Paket Ini
+            </button>
+          </div>
+
+          <div class="bg-gradient-to-b from-gold-500/10 to-obsidian-900 border border-gold-500/50 rounded-3xl p-6 flex flex-col justify-between relative shadow-xl shadow-gold-500/10">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[10px] uppercase tracking-wider font-bold">Paling Hemat</span>
+              <h3 class="font-serif text-xl text-white mt-3">Paket 3 Bulan</h3>
+              <p class="text-3xl font-bold text-gold-400 mt-2">Rp 20rb<span class="text-xs font-normal text-zinc-400">/3 bulan</span></p>
+              <p class="text-[11px] text-zinc-300 mt-1">Full akses semua fitur</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-200">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Unlimited Galeri Proyek</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Full White-Label (Tanpa Watermark)</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Upsell Foto & Prioritas Support</li>
+              </ul>
+            </div>
+            <button onclick="orderPackageViaWA('Paket 2 - Langganan 3 Bulan', 'Rp 20.000 / 3 Bulan (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-600 text-obsidian-950 text-xs font-bold hover:scale-[1.02] transition flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Pilih Paket Hemat
+            </button>
+          </div>
+
+          <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
+            <div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] uppercase tracking-wider font-semibold border border-emerald-500/20">Beli Sekali</span>
+              <h3 class="font-serif text-xl text-white mt-3">Per Project</h3>
+              <p class="text-3xl font-bold text-white mt-2">Rp 5rb<span class="text-xs font-normal text-zinc-400">/project</span></p>
+              <p class="text-[11px] text-zinc-400 mt-1">Bayar sekali, full akses</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Full Akses 1 Project Galeri</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Tanpa Watermark Platform</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Cocok untuk Event Satuan</li>
+              </ul>
+            </div>
+            <button onclick="orderPackageViaWA('Paket Satuan - Beli Sekali', 'Rp 5.000 / 1 Project (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Beli 1 Project
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div id="dash-tab-branding" class="dash-tab-pane hidden animate-fade-up">
         <div class="mb-6">
           <h2 class="font-serif text-2xl sm:text-3xl text-white">Branding Studio</h2>
@@ -492,16 +582,18 @@
         </div>
       </div>
     </main>
-
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-dark border-t border-white/10 pb-safe px-4">
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-dark border-t border-white/10 pb-safe px-2">
       <div class="flex items-center justify-around h-16">
-        <button onclick="switchDashTab('projects')" class="flex flex-col items-center gap-1 text-gold-400 text-[11px] font-medium">
-          <i data-lucide="folder-kanban" class="w-5 h-5"></i> Proyek
+        <button onclick="switchDashTab('projects')" class="flex flex-col items-center gap-1 text-gold-400 text-[10px] font-medium">
+          <i data-lucide="home" class="w-5 h-5"></i> Home
         </button>
-        <button onclick="switchDashTab('branding')" class="flex flex-col items-center gap-1 text-zinc-400 text-[11px] font-medium">
+        <button onclick="switchDashTab('pricing')" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
+          <i data-lucide="crown" class="w-5 h-5"></i> Paket
+        </button>
+        <button onclick="switchDashTab('branding')" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
           <i data-lucide="palette" class="w-5 h-5"></i> Branding
         </button>
-        <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-zinc-400 text-[11px] font-medium">
+        <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
           <i data-lucide="log-out" class="w-5 h-5"></i> Keluar
         </button>
       </div>
@@ -551,6 +643,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <button onclick="goHomeFromClient()" title="Kembali ke Home" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="home" class="w-4 h-4 text-gold-400"></i>
+            <span class="hidden sm:inline">Home</span>
+          </button>
           <button onclick="toggleClientTheme()" title="Ganti Tema Terang/Gelap" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gold-400 transition">
             <i id="client-theme-icon" data-lucide="sun" class="w-4 h-4"></i>
           </button>
@@ -591,77 +687,105 @@
       Powered by <span class="text-gold-400 font-semibold tracking-widest">HFZ STUDIO</span>
     </footer>
 
-    <div id="client-floating-bar" class="fixed bottom-4 left-4 right-4 z-40 mb-safe">
-      <div class="max-w-3xl mx-auto gallery-glass glass-dark rounded-2xl p-3 sm:px-5 shadow-2xl border border-gold-500/30 flex items-center justify-between gap-3">
-        <div>
-          <p class="text-xs sm:text-sm font-semibold">
-            Terpilih: <span id="float-selected-count" class="text-gold-400 font-bold">0</span> / <span id="float-quota">20</span>
+    <div class="fixed bottom-4 left-4 right-4 z-30 max-w-2xl mx-auto mb-safe">
+      <div class="glass-dark gallery-glass rounded-2xl p-3.5 shadow-2xl border border-white/10 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-medium">
+            Terpilih: <span id="float-selected-count" class="text-gold-400 font-bold">0</span> / <span id="float-quota">0</span>
           </p>
-          <p id="float-extra-cost" class="text-[11px] text-amber-400 hidden"></p>
+          <p id="float-extra-cost" class="hidden text-[11px] text-amber-400 font-medium truncate"></p>
         </div>
-        <button id="btn-submit-selection" onclick="confirmSubmitToWhatsApp()" class="px-4 sm:px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-xs sm:text-sm shadow-lg shadow-gold-500/20 flex items-center gap-2 shrink-0 hover:scale-[1.02] transition">
-          <i data-lucide="send" class="w-4 h-4"></i>
-          <span>Kirim ke WhatsApp</span>
+        <button onclick="confirmSubmitToWhatsApp()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 text-xs font-semibold hover:opacity-95 transition flex items-center gap-1.5 shadow-lg shadow-gold-500/20">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          Kirim ke WA
+        </button>
+      </div>
+    </div>
+
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-black/95 flex flex-col">
+      <div class="flex items-center justify-between px-4 h-14 border-b border-white/10 pt-safe shrink-0">
+        <span id="lightbox-filename" class="font-mono text-xs text-zinc-300 truncate"></span>
+        <button onclick="closeLightbox()" class="p-2 rounded-xl hover:bg-white/10 text-zinc-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="lightbox-stage" class="flex-1 relative flex items-center justify-center p-4 overflow-hidden">
+        <button onclick="navigateLightbox(-1)" class="absolute left-3 z-10 p-2.5 rounded-full bg-black/60 border border-white/15 text-white hover:bg-gold-500 hover:text-obsidian-950 transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Preview" class="max-h-full max-w-full object-contain rounded-xl protected-img">
+        <button onclick="navigateLightbox(1)" class="absolute right-3 z-10 p-2.5 rounded-full bg-black/60 border border-white/15 text-white hover:bg-gold-500 hover:text-obsidian-950 transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 px-4 py-3 border-t border-white/10 pb-safe shrink-0">
+        <button id="lightbox-select-btn" onclick="toggleSelectCurrentLightbox()" class="px-4 py-2.5 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="circle" class="w-4 h-4"></i> Pilih Foto Ini
+        </button>
+        <button onclick="openNoteModalFromLightbox()" class="px-3.5 py-2.5 rounded-xl bg-white/10 text-white text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="message-square" class="w-4 h-4 text-gold-400"></i> Catatan
+        </button>
+        <button onclick="shareCurrentPhoto()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-4 h-4"></i> Bagikan
         </button>
       </div>
     </div>
   </section>
 
-  <div id="lightbox-modal" class="hidden fixed inset-0 z-[95] bg-black/95 flex flex-col justify-between">
-    <div class="flex items-center justify-between p-4 pt-safe">
-      <p id="lightbox-filename" class="text-xs sm:text-sm text-zinc-300 font-mono truncate max-w-[60vw]">IMG_0001.JPG</p>
-      <div class="flex items-center gap-2">
-        <button onclick="shareCurrentPhoto()" title="Bagikan ke WhatsApp" class="p-2.5 rounded-xl bg-white/10 text-emerald-400 hover:bg-white/20 transition">
-          <i data-lucide="share-2" class="w-5 h-5"></i>
-        </button>
-        <button onclick="closeLightbox()" class="p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-    </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    <div class="relative flex-1 flex items-center justify-center px-2 overflow-hidden" id="lightbox-stage">
-      <button onclick="navigateLightbox(-1)" class="hidden sm:flex absolute left-4 z-10 p-3 rounded-full bg-black/60 border border-white/15 text-white hover:text-gold-400 transition">
-        <i data-lucide="chevron-left" class="w-6 h-6"></i>
-      </button>
-      <img id="lightbox-img" src="" alt="Preview" class="max-h-[75vh] max-w-full object-contain rounded-xl protected-img transition-transform duration-300">
-      <button onclick="navigateLightbox(1)" class="hidden sm:flex absolute right-4 z-10 p-3 rounded-full bg-black/60 border border-white/15 text-white hover:text-gold-400 transition">
-        <i data-lucide="chevron-right" class="w-6 h-6"></i>
-      </button>
-    </div>
+    const FIREBASE_CONFIG = {
+      apiKey: "MASKED_FIREBASE_API_KEY",
+      authDomain: "MASKED_AUTH_DOMAIN",
+      projectId: "MASKED_PROJECT_ID",
+      storageBucket: "MASKED_STORAGE_BUCKET",
+      messagingSenderId: "MASKED_SENDER_ID",
+      appId: "MASKED_APP_ID"
+    };
+    const GOOGLE_DRIVE_API_KEY = "MASKED_GOOGLE_DRIVE_API_KEY";
+    const SUPER_ADMIN_EMAIL = "admin@hfzstudio.com";
+    const ADMIN_WA_NUMBER = "6281234567890";
 
-    <div class="p-4 pb-safe flex items-center justify-center gap-3">
-      <button id="lightbox-select-btn" onclick="toggleSelectCurrentLightbox()" class="px-6 py-3 rounded-2xl bg-gold-500 text-obsidian-950 font-semibold text-sm flex items-center gap-2">
-        <i data-lucide="check-circle-2" class="w-5 h-5"></i> Pilih Foto Ini
-      </button>
-      <button onclick="openNoteModalFromLightbox()" class="px-4 py-3 rounded-2xl bg-white/10 border border-white/15 text-white text-sm font-medium flex items-center gap-2">
-        <i data-lucide="message-square-plus" class="w-5 h-5 text-gold-400"></i> Catatan
-      </button>
-    </div>
-  </div>
+    window.SUPER_ADMIN_EMAIL = SUPER_ADMIN_EMAIL;
+    window.ADMIN_WA_NUMBER = ADMIN_WA_NUMBER;
+    window.GOOGLE_DRIVE_API_KEY = GOOGLE_DRIVE_API_KEY;
+
+    let auth = null;
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      auth = getAuth(app);
+    } catch (e) {
+      auth = null;
+    }
+
+    window.hfzFirebaseLogin = async (email, password) => {
+      if (!auth || FIREBASE_CONFIG.apiKey.startsWith('MASKED_')) {
+        throw new Error('Firebase config belum diisi');
+      }
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      return { email: cred.user.email, name: cred.user.displayName || cred.user.email.split('@')[0] };
+    };
+
+    window.hfzGoogleLogin = async () => {
+      if (!auth || FIREBASE_CONFIG.apiKey.startsWith('MASKED_')) {
+        throw new Error('Firebase config belum diisi');
+      }
+      const provider = new GoogleAuthProvider();
+      const cred = await signInWithPopup(auth, provider);
+      return { email: cred.user.email, name: cred.user.displayName || cred.user.email.split('@')[0] };
+    };
+
+    window.hfzFirebaseLogout = async () => {
+      if (auth) await signOut(auth).catch(() => {});
+    };
+  </script>
 
   <script>
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDQ6nMgc0YS_ovHicClJL0ajp2u49lWohA",
-      authDomain: "hfz-studio-b9a31.firebaseapp.com",
-      projectId: "hfz-studio-b9a31",
-      storageBucket: "hfz-studio-b9a31.firebasestorage.app",
-      messagingSenderId: "268065340130",
-      appId: "1:268065340130:web:4d58f0c4c8184603e1bcbb",
-      measurementId: "G-YKLXJRB88R"
-    };
-    const GOOGLE_DRIVE_API_KEY = "YOUR_GOOGLE_DRIVE_API_KEY";
-    const SUPER_ADMIN_EMAIL = "admin@hfzstudio.com";
-
     (function enforceNoZoom() {
       document.addEventListener('gesturestart', (e) => {
         if (!e.target.closest('#lightbox-stage')) e.preventDefault();
-      }, { passive: false });
-
-      document.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 1 && !e.target.closest('#lightbox-stage')) {
-          e.preventDefault();
-        }
       }, { passive: false });
 
       document.addEventListener('wheel', (e) => {
@@ -785,6 +909,17 @@
       lucide.createIcons();
     }
 
+    function orderPackageViaWA(planName, priceLabel) {
+      const waNumber = window.ADMIN_WA_NUMBER || appState.branding.wa || '6281234567890';
+      const userInfo = appState.user ? `\nEmail Akun: ${appState.user.email}` : '';
+      const msg = encodeURIComponent(
+        `Halo Admin *HFZ STUDIO*,\n\nSaya tertarik untuk memesan paket berikut:\n` +
+        `Paket: *${planName}*\n` +
+        `Harga: *${priceLabel}*${userInfo}\n\nMohon info pembayaran & aktivasinya. Terima kasih!`
+      );
+      window.open(`https://wa.me/${waNumber}?text=${msg}`, '_blank');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
 
@@ -808,45 +943,65 @@
       }, 650);
     });
 
-    function openAuthModal() {
-      openCustomModal(`
-        <div class="text-center mb-5">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950 mx-auto mb-3">
-            <i data-lucide="aperture" class="w-6 h-6"></i>
-          </div>
-          <h3 class="font-serif text-2xl text-white">Masuk ke HFZ STUDIO</h3>
-          <p class="text-xs text-zinc-400 mt-1">Kelola galeri klien & branding studio Anda.</p>
-        </div>
-        <form onsubmit="handleAuthLogin(event)" class="space-y-4">
-          <input id="auth-email" type="email" required value="admin@hfzstudio.com" placeholder="Email Studio" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500">
-          <input id="auth-password" type="password" required value="password123" placeholder="Kata Sandi" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500">
-          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm hover:opacity-95 transition">
-            Masuk Dashboard
-          </button>
-        </form>
-        <div class="mt-4 pt-4 border-t border-white/10">
-          <button onclick="quickGoogleDemoLogin()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-medium flex items-center justify-center gap-2 transition">
-            <i data-lucide="chrome" class="w-4 h-4 text-gold-400"></i> Lanjutkan dengan Google Sign-In
-          </button>
-        </div>
-      `);
-    }
-
-    function handleAuthLogin(e) {
+    async function handleAuthLogin(e) {
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim();
-      loginSuccess(email);
+      const password = document.getElementById('auth-password').value;
+      try {
+        const user = await window.hfzFirebaseLogin(email, password);
+        loginSuccess(user.email, user.name);
+      } catch (err) {
+        showToast('Login gagal: pastikan konfigurasi Firebase & akun sudah benar.', 'error');
+      }
     }
 
-    function quickGoogleDemoLogin() {
-      loginSuccess(SUPER_ADMIN_EMAIL);
+    function openAuthModal() {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-serif text-xl text-white">Masuk Studio</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Kelola galeri klien HFZ STUDIO Anda</p>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleAuthLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Email</label>
+            <input id="auth-email" type="email" required placeholder="nama@studio.com" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Kata Sandi</label>
+            <input id="auth-password" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm">
+            Masuk dengan Email
+          </button>
+        </form>
+        <div class="relative my-4 text-center">
+          <div class="border-t border-white/10"></div>
+          <span class="relative -top-2.5 bg-obsidian-900 px-3 text-[11px] text-zinc-500">atau</span>
+        </div>
+        <button onclick="quickGoogleDemoLogin()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
+          <i data-lucide="chrome" class="w-4 h-4 text-gold-400"></i>
+          Masuk dengan Google
+        </button>
+      `, 'max-w-sm');
     }
 
-    function loginSuccess(email) {
-      const isSuperAdmin = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+    async function quickGoogleDemoLogin() {
+      try {
+        const user = await window.hfzGoogleLogin();
+        loginSuccess(user.email, user.name);
+      } catch (err) {
+        showToast('Login Google gagal atau konfigurasi Firebase belum diisi.', 'error');
+      }
+    }
+
+    function loginSuccess(email, customName) {
+      const isSuperAdmin = email.toLowerCase() === (window.SUPER_ADMIN_EMAIL || 'admin@hfzstudio.com').toLowerCase();
       appState.user = {
         email,
-        name: isSuperAdmin ? 'HFZ Owner' : email.split('@')[0],
+        name: customName || (isSuperAdmin ? 'HFZ Owner' : email.split('@')[0]),
         plan: isSuperAdmin ? 'pro' : 'free',
         isSuperAdmin
       };
@@ -860,14 +1015,27 @@
 
       renderDashboardProjects();
       renderAdminUsers();
+      switchDashTab('projects');
       showView('view-dashboard');
       showToast(`Selamat datang kembali, ${appState.user.name}!`, 'success');
     }
 
-    function handleLogout() {
+    async function handleLogout() {
+      if (window.hfzFirebaseLogout) await window.hfzFirebaseLogout();
       appState.user = null;
       showView('view-landing');
       showToast('Anda telah keluar dari studio', 'info');
+    }
+
+    function goHomeFromClient() {
+      document.body.classList.remove('client-light-mode');
+      if (appState.countdownTimer) clearInterval(appState.countdownTimer);
+      if (appState.user) {
+        switchDashTab('projects');
+        showView('view-dashboard');
+      } else {
+        showView('view-landing');
+      }
     }
 
     function switchDashTab(tab) {
