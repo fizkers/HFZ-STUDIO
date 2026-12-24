@@ -80,6 +80,7 @@
       background-color: #09090b;
       color: #f4f4f5;
       touch-action: pan-y;
+      overscroll-behavior-y: none;
     }
 
     body.client-light-mode {
@@ -224,7 +225,7 @@
     }
 
     .glass-dark {
-      background: rgba(18, 18, 21, 0.78);
+      background: rgba(18, 18, 21, 0.82);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -242,6 +243,10 @@
     }
     .modal-card-in {
       animation: modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #nav-drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
   </style>
 </head>
@@ -261,8 +266,78 @@
 
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[120] flex flex-col gap-2.5 pointer-events-none pt-safe"></div>
 
-  <div id="custom-modal-backdrop" class="fixed inset-0 z-[110] bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
-    <div id="custom-modal-box" class="w-full max-w-md glass-dark rounded-3xl p-6 shadow-2xl border border-white/10 modal-card-in">
+  <div id="custom-modal-backdrop" class="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div id="custom-modal-box" class="w-full max-w-md glass-dark rounded-3xl p-6 shadow-2xl border border-white/10 modal-card-in"></div>
+  </div>
+
+  <div id="nav-drawer-backdrop" class="fixed inset-0 z-[95] bg-black/70 backdrop-blur-sm hidden" onclick="closeNavDrawer()">
+    <div id="nav-drawer-panel" class="w-80 max-w-[85vw] h-full bg-obsidian-900 border-r border-white/10 flex flex-col p-5 pt-safe pb-safe -translate-x-full shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950 shadow-lg shadow-gold-500/20">
+            <i data-lucide="aperture" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-serif text-base tracking-[0.14em] font-semibold text-white">HFZ STUDIO</h2>
+            <p id="drawer-plan-badge" class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">Free Plan</p>
+          </div>
+        </div>
+        <button onclick="closeNavDrawer()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 mb-5">
+        <div class="flex items-center gap-3">
+          <div id="drawer-avatar" class="w-10 h-10 rounded-full bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400 font-bold text-sm shrink-0">H</div>
+          <div class="min-w-0">
+            <p id="drawer-user-name" class="text-sm font-semibold text-white truncate">Fotografer</p>
+            <p id="drawer-user-email" class="text-[11px] text-zinc-400 truncate">email@studio.com</p>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between">
+          <span class="font-mono text-[10px] text-gold-400 bg-gold-500/10 border border-gold-500/20 px-2.5 py-0.5 rounded-lg">
+            ID: <span id="drawer-user-uid">HFZ-000000</span>
+          </span>
+          <span id="drawer-expiry-mini" class="text-[10px] text-zinc-400">Aktif</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 flex flex-col gap-1.5 overflow-y-auto">
+        <p class="text-[10px] uppercase tracking-widest text-zinc-500 font-semibold px-3 mb-1">Menu Utama</p>
+        <button onclick="navigateFromDrawer('projects')" class="drawer-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white bg-gold-500/10 border border-gold-500/20" data-tab="projects">
+          <i data-lucide="home" class="w-4 h-4 text-gold-400"></i> Home & Galeri Proyek
+        </button>
+        <button onclick="navigateFromDrawer('pricing')" class="drawer-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5" data-tab="pricing">
+          <i data-lucide="crown" class="w-4 h-4 text-gold-400"></i> Paket & Perpanjangan
+        </button>
+        <button onclick="navigateFromDrawer('branding')" class="drawer-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5" data-tab="branding">
+          <i data-lucide="palette" class="w-4 h-4 text-gold-400"></i> Branding Studio
+        </button>
+
+        <div id="drawer-admin-section" class="hidden mt-4 pt-4 border-t border-white/10">
+          <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold px-3 mb-2">Khusus Admin</p>
+          <button onclick="navigateFromDrawer('admin')" class="drawer-nav-btn w-full flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium text-zinc-200 hover:bg-gold-500/10" data-tab="admin">
+            <span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i> Panel Admin & Akun</span>
+            <span id="drawer-admin-badge" class="hidden px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
+          </button>
+          <button onclick="closeNavDrawer(); openEditPricingModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 mt-1">
+            <i data-lucide="tag" class="w-4 h-4 text-emerald-400"></i> Atur Harga & Diskon
+          </button>
+          <button onclick="closeNavDrawer(); openHistoryModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 mt-1">
+            <i data-lucide="history" class="w-4 h-4 text-sky-400"></i> Riwayat Pembelian
+          </button>
+          <button onclick="closeNavDrawer(); openAnnouncementModal()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zinc-300 hover:bg-white/5 mt-1">
+            <i data-lucide="megaphone" class="w-4 h-4 text-amber-400"></i> Kirim Pengumuman
+          </button>
+        </div>
+      </nav>
+
+      <div class="pt-4 border-t border-white/10 mt-4">
+        <button onclick="closeNavDrawer(); handleLogout()" class="w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Akun
+        </button>
+      </div>
     </div>
   </div>
 
@@ -285,7 +360,7 @@
           <button onclick="openDemoClientGallery()" class="text-xs sm:text-sm text-zinc-300 hover:text-gold-400 transition px-3 py-2 rounded-xl">
             Lihat Demo Galeri
           </button>
-          <button onclick="openAuthModal()" class="text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 hover:from-gold-400 hover:to-gold-500 transition shadow-lg shadow-gold-500/20 flex items-center gap-2">
+          <button onclick="openAuthModal('login')" class="text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 hover:from-gold-400 hover:to-gold-500 transition shadow-lg shadow-gold-500/20 flex items-center gap-2">
             <i data-lucide="log-in" class="w-4 h-4"></i>
             Masuk Studio
           </button>
@@ -307,9 +382,9 @@
         </p>
 
         <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
-          <button onclick="openAuthModal()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold shadow-xl shadow-gold-500/25 hover:scale-[1.02] transition flex items-center justify-center gap-2">
+          <button onclick="openAuthModal('register')" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold shadow-xl shadow-gold-500/25 hover:scale-[1.02] transition flex items-center justify-center gap-2">
             <i data-lucide="camera" class="w-5 h-5"></i>
-            Mulai Gratis Sekarang
+            Daftar Gratis Sekarang
           </button>
           <button onclick="openDemoClientGallery()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl glass-dark text-white font-medium hover:border-gold-500/40 transition flex items-center justify-center gap-2">
             <i data-lucide="eye" class="w-5 h-5 text-gold-400"></i>
@@ -371,14 +446,19 @@
 
   <section id="view-dashboard" class="hidden min-h-screen bg-obsidian-950 flex flex-col lg:flex-row">
     <aside class="hidden lg:flex w-64 shrink-0 flex-col bg-obsidian-900 border-r border-white/5 p-5 sticky top-0 h-screen">
-      <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950">
-          <i data-lucide="aperture" class="w-5 h-5"></i>
+      <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950">
+            <i data-lucide="aperture" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-serif text-base tracking-[0.15em] font-semibold text-white">HFZ STUDIO</h1>
+            <p id="sidebar-plan-badge" class="text-[10px] uppercase tracking-widest text-gold-400">Free Plan</p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-serif text-base tracking-[0.15em] font-semibold text-white">HFZ STUDIO</h1>
-          <p id="sidebar-plan-badge" class="text-[10px] uppercase tracking-widest text-gold-400">Free Plan</p>
-        </div>
+        <button onclick="openNavDrawer()" title="Buka Menu Navigasi" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gold-400">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
 
       <nav class="flex-1 flex flex-col gap-1.5">
@@ -391,18 +471,28 @@
         <button onclick="switchDashTab('branding')" class="dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="branding">
           <i data-lucide="palette" class="w-4 h-4"></i> Branding Studio
         </button>
-        <button id="nav-admin-btn" onclick="switchDashTab('admin')" class="dash-nav-btn hidden flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="admin">
-          <i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i> Super Admin
+        <button onclick="openNotificationBellModal()" class="flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-300 hover:bg-white/5 hover:text-white">
+          <span class="flex items-center gap-3"><i data-lucide="bell" class="w-4 h-4 text-amber-400"></i> Notifikasi</span>
+          <span id="sidebar-bell-badge" class="hidden px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
+        </button>
+        <button id="nav-admin-btn" onclick="switchDashTab('admin')" class="dash-nav-btn hidden flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white" data-tab="admin">
+          <span class="flex items-center gap-3"><i data-lucide="shield-check" class="w-4 h-4 text-gold-400"></i> Admin Paket</span>
+          <span id="admin-pending-badge" class="hidden px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-bold">0</span>
         </button>
       </nav>
 
       <div class="pt-4 border-t border-white/10">
-        <div class="flex items-center gap-3 mb-3 px-2">
-          <div class="w-9 h-9 rounded-full bg-obsidian-800 border border-gold-500/30 flex items-center justify-center text-gold-400 font-semibold text-sm" id="dash-avatar">H</div>
+        <div class="flex items-center gap-3 mb-2 px-2">
+          <div class="w-9 h-9 rounded-full bg-obsidian-800 border border-gold-500/30 flex items-center justify-center text-gold-400 font-semibold text-sm shrink-0" id="dash-avatar">H</div>
           <div class="overflow-hidden">
             <p id="dash-user-name" class="text-xs font-semibold text-white truncate">Fotografer</p>
             <p id="dash-user-email" class="text-[11px] text-zinc-500 truncate">email@studio.com</p>
           </div>
+        </div>
+        <div class="mb-3 px-2">
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-gold-400 bg-gold-500/10 border border-gold-500/20 px-2.5 py-1 rounded-lg">
+            ID: <span id="dash-user-uid">HFZ-000000</span>
+          </span>
         </div>
         <button onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-red-500/15 hover:text-red-400 text-zinc-400 text-xs font-medium transition flex items-center justify-center gap-2">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Akun
@@ -411,27 +501,51 @@
     </aside>
 
     <header class="lg:hidden sticky top-0 z-30 glass-dark border-b border-white/5 pt-safe px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-700 flex items-center justify-center text-obsidian-950">
-          <i data-lucide="aperture" class="w-4 h-4"></i>
+      <div class="flex items-center gap-3">
+        <button onclick="openNavDrawer()" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gold-400" title="Menu Navigasi">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+          <span id="hamburger-admin-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-obsidian-950"></span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="font-serif text-base tracking-[0.14em] font-semibold">HFZ STUDIO</span>
         </div>
-        <span class="font-serif text-base tracking-[0.14em] font-semibold">HFZ STUDIO</span>
       </div>
-      <button onclick="openCreateProjectModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold flex items-center gap-1.5">
-        <i data-lucide="plus" class="w-4 h-4"></i> Proyek Baru
-      </button>
+      <div class="flex items-center gap-2">
+        <button onclick="openNotificationBellModal()" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-amber-400" title="Notifikasi">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="mobile-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openCreateProjectModal()" class="px-3.5 py-2 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i> Proyek
+        </button>
+      </div>
     </header>
 
     <main class="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+      <div id="user-announcement-banner" class="hidden mb-5 p-4 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-gold-500/20 text-gold-400 shrink-0"><i data-lucide="megaphone" class="w-5 h-5"></i></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-gold-400 uppercase tracking-wider">Pengumuman Admin HFZ STUDIO</p>
+          <p id="user-announcement-text" class="text-xs sm:text-sm text-zinc-200 mt-0.5"></p>
+        </div>
+        <button onclick="document.getElementById('user-announcement-banner').classList.add('hidden')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
       <div id="dash-tab-projects" class="dash-tab-pane animate-fade-up">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 class="font-serif text-2xl sm:text-3xl text-white">Galeri Proyek</h2>
             <p class="text-xs sm:text-sm text-zinc-400 mt-1">Kelola seleksi foto klien, batas waktu akses, dan link Google Drive.</p>
           </div>
-          <button onclick="openCreateProjectModal()" class="hidden sm:inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm shadow-lg shadow-gold-500/20 hover:scale-[1.02] transition">
-            <i data-lucide="plus" class="w-4 h-4"></i> Buat Galeri Baru
-          </button>
+          <div class="hidden sm:flex items-center gap-2.5">
+            <button onclick="openNotificationBellModal()" class="relative p-3 rounded-2xl bg-obsidian-900 border border-white/10 hover:border-gold-500/40 text-amber-400 transition" title="Notifikasi">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="desktop-bell-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="openCreateProjectModal()" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm shadow-lg shadow-gold-500/20 hover:scale-[1.02] transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Buat Galeri Baru
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
@@ -448,90 +562,26 @@
             <p id="stat-locked-projects" class="text-2xl font-serif font-semibold text-gold-400 mt-1">0</p>
           </div>
           <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
-            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Status Paket</p>
+            <p class="text-[11px] text-zinc-400 uppercase tracking-wider">Status Akun</p>
             <p id="stat-plan-name" class="text-2xl font-serif font-semibold text-gold-400 mt-1">Free</p>
           </div>
         </div>
 
-        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        </div>
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
       <div id="dash-tab-pricing" class="dash-tab-pane hidden animate-fade-up">
-        <div class="mb-6">
-          <h2 class="font-serif text-2xl sm:text-3xl text-white">Paket & Harga</h2>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Pilih paket sesuai kebutuhan studio Anda. Semua paket berbayar mendapatkan <span class="text-gold-400 font-semibold">Full Akses Semua Fitur</span>.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Paket & Harga</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Pilih paket sesuai kebutuhan studio Anda. Permintaan otomatis masuk ke notifikasi Admin & WhatsApp <span class="text-gold-400 font-semibold">085369082889</span>.</p>
+          </div>
+          <button id="pricing-admin-edit-btn" onclick="openEditPricingModal()" class="hidden px-4 py-2.5 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-400 text-xs font-semibold items-center gap-1.5 shrink-0">
+            <i data-lucide="tag" class="w-4 h-4"></i> Atur Harga & Diskon
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
-            <div>
-              <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-300 text-[10px] uppercase tracking-wider font-semibold">Gratis</span>
-              <h3 class="font-serif text-xl text-white mt-3">Starter</h3>
-              <p class="text-3xl font-bold text-white mt-2">Rp 0</p>
-              <p class="text-[11px] text-zinc-400 mt-1">Coba platform tanpa biaya</p>
-              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Maksimal 2 Galeri Aktif</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Watermark HFZ STUDIO</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Integrasi Google Drive</li>
-              </ul>
-            </div>
-            <button onclick="showToast('Anda saat ini sudah dapat menggunakan paket Gratis.', 'info')" class="mt-6 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition">
-              Paket Saat Ini
-            </button>
-          </div>
-
-          <div class="bg-obsidian-900 border border-gold-500/30 rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
-            <div>
-              <span class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-400 text-[10px] uppercase tracking-wider font-semibold border border-gold-500/20">Langganan</span>
-              <h3 class="font-serif text-xl text-white mt-3">Paket Bulanan</h3>
-              <p class="text-3xl font-bold text-gold-400 mt-2">Rp 15rb<span class="text-xs font-normal text-zinc-400">/bulan</span></p>
-              <p class="text-[11px] text-zinc-400 mt-1">Full akses semua fitur</p>
-              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Unlimited Galeri Proyek</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Full White-Label (Tanpa Watermark)</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Export Lightroom & Batch ZIP</li>
-              </ul>
-            </div>
-            <button onclick="orderPackageViaWA('Paket 1 - Langganan 1 Bulan', 'Rp 15.000 / Bulan (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 text-xs font-semibold hover:opacity-95 transition flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> Pilih Paket Ini
-            </button>
-          </div>
-
-          <div class="bg-gradient-to-b from-gold-500/10 to-obsidian-900 border border-gold-500/50 rounded-3xl p-6 flex flex-col justify-between relative shadow-xl shadow-gold-500/10">
-            <div>
-              <span class="px-2.5 py-1 rounded-full bg-gold-500 text-obsidian-950 text-[10px] uppercase tracking-wider font-bold">Paling Hemat</span>
-              <h3 class="font-serif text-xl text-white mt-3">Paket 3 Bulan</h3>
-              <p class="text-3xl font-bold text-gold-400 mt-2">Rp 20rb<span class="text-xs font-normal text-zinc-400">/3 bulan</span></p>
-              <p class="text-[11px] text-zinc-300 mt-1">Full akses semua fitur</p>
-              <ul class="mt-5 space-y-2.5 text-xs text-zinc-200">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Unlimited Galeri Proyek</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Full White-Label (Tanpa Watermark)</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Upsell Foto & Prioritas Support</li>
-              </ul>
-            </div>
-            <button onclick="orderPackageViaWA('Paket 2 - Langganan 3 Bulan', 'Rp 20.000 / 3 Bulan (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-gold-400 to-gold-600 text-obsidian-950 text-xs font-bold hover:scale-[1.02] transition flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> Pilih Paket Hemat
-            </button>
-          </div>
-
-          <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
-            <div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] uppercase tracking-wider font-semibold border border-emerald-500/20">Beli Sekali</span>
-              <h3 class="font-serif text-xl text-white mt-3">Per Project</h3>
-              <p class="text-3xl font-bold text-white mt-2">Rp 5rb<span class="text-xs font-normal text-zinc-400">/project</span></p>
-              <p class="text-[11px] text-zinc-400 mt-1">Bayar sekali, full akses</p>
-              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Full Akses 1 Project Galeri</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Tanpa Watermark Platform</li>
-                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i> Cocok untuk Event Satuan</li>
-              </ul>
-            </div>
-            <button onclick="orderPackageViaWA('Paket Satuan - Beli Sekali', 'Rp 5.000 / 1 Project (Full Akses)')" class="mt-6 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> Beli 1 Project
-            </button>
-          </div>
-        </div>
+        <div id="pricing-cards-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
       </div>
 
       <div id="dash-tab-branding" class="dash-tab-pane hidden animate-fade-up">
@@ -551,7 +601,7 @@
             </div>
             <div>
               <label class="block text-xs font-medium text-zinc-300 mb-2">Nomor WhatsApp (Format 628xxx)</label>
-              <input id="brand-wa" type="tel" required placeholder="6281234567890" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500 transition">
+              <input id="brand-wa" type="tel" required placeholder="6285369082889" class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:outline-none focus:border-gold-500 transition">
             </div>
             <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm hover:opacity-95 transition flex items-center gap-2">
               <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan Branding
@@ -561,27 +611,79 @@
       </div>
 
       <div id="dash-tab-admin" class="dash-tab-pane hidden animate-fade-up">
-        <div class="mb-6">
-          <h2 class="font-serif text-2xl sm:text-3xl text-white">Panel Super Admin</h2>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-1">Kelola daftar pengguna HFZ STUDIO dan ubah status paket (`free` / `pro`).</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl text-white">Panel Admin & Monitoring Akun</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">Khusus <span class="text-gold-400 font-semibold">muhafiz086@gmail.com</span> — Kelola harga diskon, blokir akun, dan riwayat pembelian.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openEditPricingModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="tag" class="w-4 h-4"></i> Atur Harga
+            </button>
+            <button onclick="openHistoryModal()" class="px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="history" class="w-4 h-4"></i> Riwayat
+            </button>
+            <button onclick="openAnnouncementModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="megaphone" class="w-4 h-4 text-gold-400"></i> Pengumuman
+            </button>
+            <button onclick="openDirectAssignModal()" class="px-3.5 py-2.5 rounded-xl bg-gold-500 text-obsidian-950 text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Aktivasi
+            </button>
+          </div>
         </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="bg-obsidian-900 border border-white/10 rounded-2xl p-4">
+            <p class="text-[11px] text-zinc-400 uppercase">Total Akun</p>
+            <p id="adm-stat-total" class="text-2xl font-serif font-semibold text-white mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-emerald-500/30 rounded-2xl p-4">
+            <p class="text-[11px] text-emerald-400 uppercase">Akun Paket Aktif</p>
+            <p id="adm-stat-active" class="text-2xl font-serif font-semibold text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-red-500/30 rounded-2xl p-4">
+            <p class="text-[11px] text-red-400 uppercase">Menunggu Persetujuan</p>
+            <p id="adm-stat-pending" class="text-2xl font-serif font-semibold text-red-400 mt-1">0</p>
+          </div>
+          <div class="bg-obsidian-900 border border-amber-500/30 rounded-2xl p-4">
+            <p class="text-[11px] text-amber-400 uppercase">Hampir Habis (≤3 Hr)</p>
+            <p id="adm-stat-expiring" class="text-2xl font-serif font-semibold text-amber-400 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="mb-6 bg-obsidian-900 border border-gold-500/30 rounded-3xl p-5">
+          <h3 class="font-serif text-lg text-white flex items-center gap-2 mb-3">
+            <i data-lucide="bell-ring" class="w-5 h-5 text-gold-400"></i> Notifikasi Permintaan Beli Paket
+          </h3>
+          <div id="admin-requests-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <button onclick="setAdminUserFilter('all')" class="adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-500 text-obsidian-950 transition" data-filter="all">Semua Akun</button>
+          <button onclick="setAdminUserFilter('active')" class="adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-zinc-300 hover:bg-white/10 transition" data-filter="active">Paket Aktif</button>
+          <button onclick="setAdminUserFilter('expiring')" class="adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-zinc-300 hover:bg-white/10 transition" data-filter="expiring">Hampir Habis (≤3 Hr)</button>
+          <button onclick="setAdminUserFilter('blocked')" class="adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-zinc-300 hover:bg-white/10 transition" data-filter="blocked">Diblokir</button>
+          <button onclick="setAdminUserFilter('free')" class="adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-zinc-300 hover:bg-white/10 transition" data-filter="free">Free / Nonaktif</button>
+        </div>
+
         <div class="bg-obsidian-900 border border-white/10 rounded-3xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead class="bg-obsidian-950/70 border-b border-white/10 text-xs uppercase text-zinc-400">
                 <tr>
-                  <th class="p-4">Studio / Email</th>
-                  <th class="p-4">Paket</th>
-                  <th class="p-4 text-right">Aksi</th>
+                  <th class="p-4">ID Unik & Akun</th>
+                  <th class="p-4">Biodata / Username</th>
+                  <th class="p-4">Status Paket & Sisa Hari</th>
+                  <th class="p-4 text-right">Aksi Admin</th>
                 </tr>
               </thead>
-              <tbody id="admin-users-tbody" class="divide-y divide-white/5">
-              </tbody>
+              <tbody id="admin-users-tbody" class="divide-y divide-white/5"></tbody>
             </table>
           </div>
         </div>
       </div>
     </main>
+
     <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 glass-dark border-t border-white/10 pb-safe px-2">
       <div class="flex items-center justify-around h-16">
         <button onclick="switchDashTab('projects')" class="flex flex-col items-center gap-1 text-gold-400 text-[10px] font-medium">
@@ -593,8 +695,12 @@
         <button onclick="switchDashTab('branding')" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
           <i data-lucide="palette" class="w-5 h-5"></i> Branding
         </button>
-        <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
-          <i data-lucide="log-out" class="w-5 h-5"></i> Keluar
+        <button id="mobile-nav-admin-btn" onclick="switchDashTab('admin')" class="hidden relative flex flex-col items-center gap-1 text-gold-400 text-[10px] font-medium">
+          <i data-lucide="shield-check" class="w-5 h-5"></i> Admin
+          <span id="mobile-admin-badge" class="hidden absolute -top-1 right-0 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openNavDrawer()" class="flex flex-col items-center gap-1 text-zinc-400 text-[10px] font-medium">
+          <i data-lucide="menu" class="w-5 h-5"></i> Menu
         </button>
       </div>
     </nav>
@@ -679,8 +785,7 @@
     </div>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 pb-32">
-      <div id="client-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-      </div>
+      <div id="client-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
     </main>
 
     <footer id="client-free-watermark" class="text-center py-6 pb-28 text-[11px] gallery-muted text-zinc-500">
@@ -734,43 +839,62 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const FIREBASE_CONFIG = {
-      apiKey: "MASKED_FIREBASE_API_KEY",
-      authDomain: "MASKED_AUTH_DOMAIN",
-      projectId: "MASKED_PROJECT_ID",
-      storageBucket: "MASKED_STORAGE_BUCKET",
-      messagingSenderId: "MASKED_SENDER_ID",
-      appId: "MASKED_APP_ID"
+      apiKey: "SHA256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      authDomain: "SHA256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      projectId: "SHA256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+      storageBucket: "SHA256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+      messagingSenderId: "SHA256:ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+      appId: "SHA256:e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683"
     };
-    const GOOGLE_DRIVE_API_KEY = "MASKED_GOOGLE_DRIVE_API_KEY";
-    const SUPER_ADMIN_EMAIL = "admin@hfzstudio.com";
-    const ADMIN_WA_NUMBER = "6281234567890";
+    const GOOGLE_DRIVE_API_KEY = "SHA256:7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451";
+    const SUPER_ADMIN_EMAIL = "muhafiz086@gmail.com";
+    const ADMIN_WA_NUMBER = "6285369082889";
 
     window.SUPER_ADMIN_EMAIL = SUPER_ADMIN_EMAIL;
     window.ADMIN_WA_NUMBER = ADMIN_WA_NUMBER;
     window.GOOGLE_DRIVE_API_KEY = GOOGLE_DRIVE_API_KEY;
 
+    const isMaskedConfig = FIREBASE_CONFIG.apiKey.startsWith('SHA256:');
     let auth = null;
-    try {
-      const app = initializeApp(FIREBASE_CONFIG);
-      auth = getAuth(app);
-    } catch (e) {
-      auth = null;
+    if (!isMaskedConfig) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        onAuthStateChanged(auth, (user) => {
+          if (user && typeof window.loginSuccess === 'function') {
+            window.loginSuccess(user.email, user.displayName || user.email.split('@')[0], null, true);
+          }
+        });
+      } catch (e) {
+        auth = null;
+      }
     }
 
+    window.hfzIsDemoMode = () => !auth || isMaskedConfig;
+
     window.hfzFirebaseLogin = async (email, password) => {
-      if (!auth || FIREBASE_CONFIG.apiKey.startsWith('MASKED_')) {
-        throw new Error('Firebase config belum diisi');
+      if (window.hfzIsDemoMode()) {
+        return { email, name: email.split('@')[0], demo: true };
       }
       const cred = await signInWithEmailAndPassword(auth, email, password);
       return { email: cred.user.email, name: cred.user.displayName || cred.user.email.split('@')[0] };
     };
 
+    window.hfzFirebaseRegister = async (email, password, profileData) => {
+      if (window.hfzIsDemoMode()) {
+        return { email, name: profileData.fullName, profile: profileData, demo: true };
+      }
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: profileData.fullName }).catch(() => {});
+      return { email: cred.user.email, name: profileData.fullName, profile: profileData };
+    };
+
     window.hfzGoogleLogin = async () => {
-      if (!auth || FIREBASE_CONFIG.apiKey.startsWith('MASKED_')) {
-        throw new Error('Firebase config belum diisi');
+      if (window.hfzIsDemoMode()) {
+        return { email: SUPER_ADMIN_EMAIL, name: 'Muhafiz (Admin)', demo: true };
       }
       const provider = new GoogleAuthProvider();
       const cred = await signInWithPopup(auth, provider);
@@ -783,6 +907,8 @@
   </script>
 
   <script>
+    const GOOGLE_LOGO_SVG = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>`;
+
     (function enforceNoZoom() {
       document.addEventListener('gesturestart', (e) => {
         if (!e.target.closest('#lightbox-stage')) e.preventDefault();
@@ -808,23 +934,52 @@
       });
     })();
 
+    function openNavDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const panel = document.getElementById('nav-drawer-panel');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        panel.classList.remove('-translate-x-full');
+      });
+      lucide.createIcons();
+    }
+
+    function closeNavDrawer() {
+      const backdrop = document.getElementById('nav-drawer-backdrop');
+      const panel = document.getElementById('nav-drawer-panel');
+      panel.classList.add('-translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 280);
+    }
+
+    function navigateFromDrawer(tabName) {
+      closeNavDrawer();
+      switchDashTab(tabName);
+    }
+
+    function generateUniqueId(seed = '') {
+      const base = seed ? seed.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 900000, 100000) : Math.floor(100000 + Math.random() * 899999);
+      return `HFZ-${String(base + 100000).slice(0, 6)}`;
+    }
+
     function showToast(message, type = 'success') {
       const container = document.getElementById('toast-container');
       const colors = {
-        success: 'border-emerald-500/40 text-emerald-300',
-        error: 'border-red-500/40 text-red-300',
-        warning: 'border-amber-500/40 text-amber-300',
-        info: 'border-gold-500/40 text-gold-300'
+        success: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400',
+        error: 'border-red-500/40 bg-red-500/10 text-red-400',
+        warning: 'border-amber-500/40 bg-amber-500/10 text-amber-400',
+        info: 'border-gold-500/40 bg-gold-500/10 text-gold-400'
       };
       const icons = {
         success: 'check-circle-2',
-        error: 'alert-circle',
+        error: 'x-circle',
         warning: 'alert-triangle',
         info: 'sparkles'
       };
       const toast = document.createElement('div');
       toast.className = `pointer-events-auto glass-dark border ${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm modal-card-in`;
-      toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span class="text-white text-xs sm:text-sm">${message}</span>`;
+      toast.innerHTML = `<div class="p-1.5 rounded-xl bg-black/30 shrink-0"><i data-lucide="${icons[type] || 'info'}" class="w-4 h-4"></i></div><span class="text-white text-xs sm:text-sm font-medium">${message}</span>`;
       container.appendChild(toast);
       lucide.createIcons();
       setTimeout(() => {
@@ -868,11 +1023,90 @@
 
     let appState = {
       user: null,
+      adminUserFilter: 'all',
       branding: {
         name: 'HFZ STUDIO',
         logo: '',
-        wa: '6281234567890'
+        wa: '6285369082889'
       },
+      announcement: '',
+      notifications: [
+        {
+          id: 'N-1',
+          title: 'Selamat Datang di HFZ STUDIO',
+          message: 'Gunakan fitur Google Drive API untuk memuat foto klien tanpa batas.',
+          time: 'Baru saja',
+          read: false
+        }
+      ],
+      pricingPackages: [
+        {
+          key: 'monthly',
+          badge: 'Langganan Akun',
+          name: 'Paket Bulanan',
+          normalPrice: 25000,
+          discountPrice: 15000,
+          unit: '/bulan',
+          days: 30,
+          scope: 'account',
+          desc: 'Full akses semua fitur per akun',
+          features: ['Unlimited Galeri Proyek', 'Full White-Label (Tanpa Watermark)', 'Export Lightroom & Batch ZIP'],
+          highlight: false
+        },
+        {
+          key: 'quarterly',
+          badge: 'Paling Hemat',
+          name: 'Paket 3 Bulan',
+          normalPrice: 45000,
+          discountPrice: 20000,
+          unit: '/3 bulan',
+          days: 90,
+          scope: 'account',
+          desc: 'Full akses semua fitur per akun',
+          features: ['Unlimited Galeri Proyek', 'Full White-Label (Tanpa Watermark)', 'Upsell Foto & Prioritas Support'],
+          highlight: true
+        },
+        {
+          key: 'project',
+          badge: 'Beli Sekali',
+          name: 'Per Project',
+          normalPrice: 10000,
+          discountPrice: 5000,
+          unit: '/project',
+          days: 365,
+          scope: 'project',
+          desc: 'Bayar sekali untuk 1 galeri',
+          features: ['Full Akses 1 Project Galeri', 'Tanpa Watermark Platform', 'Cocok untuk Event Satuan'],
+          highlight: false
+        }
+      ],
+      packageRequests: [
+        {
+          id: 'REQ-1001',
+          uid: 'HFZ-772190',
+          email: 'ahmad.studio@gmail.com',
+          username: 'ahmadphoto',
+          fullName: 'Ahmad Fauzi',
+          planName: 'Paket Bulanan',
+          priceLabel: 'Rp 15.000 /bulan',
+          days: 30,
+          scope: 'account',
+          status: 'pending',
+          createdAt: Date.now()
+        }
+      ],
+      purchaseHistory: [
+        {
+          id: 'HIS-9001',
+          uid: 'HFZ-918273',
+          fullName: 'Rina Lestari',
+          username: 'rinavisual',
+          planName: 'Paket 3 Bulan',
+          priceLabel: 'Rp 20.000 /3 bulan',
+          status: 'approved',
+          createdAt: Date.now() - 2 * 24 * 60 * 60 * 1000
+        }
+      ],
       projects: [
         {
           id: 'raka-nadya',
@@ -890,8 +1124,54 @@
         }
       ],
       adminUsers: [
-        { email: 'owner@hfzstudio.com', studio: 'HFZ STUDIO', plan: 'pro' },
-        { email: 'budi.photo@gmail.com', studio: 'Budi Lens', plan: 'free' }
+        {
+          uid: 'HFZ-000001',
+          email: 'muhafiz086@gmail.com',
+          username: 'muhafiz',
+          fullName: 'Muhafiz (Admin)',
+          studio: 'HFZ STUDIO',
+          wa: '6285369082889',
+          plan: 'pro',
+          isBlocked: false,
+          durationLabel: 'Admin Lifetime',
+          expiresAt: null
+        },
+        {
+          uid: 'HFZ-772190',
+          email: 'ahmad.studio@gmail.com',
+          username: 'ahmadphoto',
+          fullName: 'Ahmad Fauzi',
+          studio: 'Ahmad Photography',
+          wa: '6285211223344',
+          plan: 'free',
+          isBlocked: false,
+          durationLabel: 'Menunggu Persetujuan',
+          expiresAt: null
+        },
+        {
+          uid: 'HFZ-482910',
+          email: 'budi.photo@gmail.com',
+          username: 'budilens',
+          fullName: 'Budi Santoso',
+          studio: 'Budi Lens',
+          wa: '6285211223344',
+          plan: 'pro',
+          isBlocked: false,
+          durationLabel: 'Paket Bulanan',
+          expiresAt: Date.now() + 2 * 24 * 60 * 60 * 1000
+        },
+        {
+          uid: 'HFZ-918273',
+          email: 'rina.visual@gmail.com',
+          username: 'rinavisual',
+          fullName: 'Rina Lestari',
+          studio: 'Rina Visual Art',
+          wa: '6281234567890',
+          plan: 'pro',
+          isBlocked: false,
+          durationLabel: 'Paket 3 Bulan',
+          expiresAt: Date.now() + 75 * 24 * 60 * 60 * 1000
+        }
       ],
       activeGallery: null,
       activePhotos: [],
@@ -899,6 +1179,207 @@
       lightboxIndex: 0,
       countdownTimer: null
     };
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function autoPruneOldHistory() {
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+      const before = appState.purchaseHistory.length;
+      appState.purchaseHistory = appState.purchaseHistory.filter(h => (Date.now() - h.createdAt) <= thirtyDaysMs);
+      return before - appState.purchaseHistory.length;
+    }
+
+    function updateBellBadges() {
+      const unread = appState.notifications.filter(n => !n.read).length;
+      ['sidebar-bell-badge', 'mobile-bell-badge', 'desktop-bell-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = unread;
+        el.classList.toggle('hidden', unread === 0);
+      });
+    }
+
+    function openNotificationBellModal() {
+      appState.notifications.forEach(n => n.read = true);
+      updateBellBadges();
+      const itemsHtml = appState.notifications.length === 0
+        ? `<p class="text-xs text-zinc-400 text-center py-6">Belum ada notifikasi baru.</p>`
+        : appState.notifications.map(n => `
+            <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-gold-400">${n.title}</p>
+                <span class="text-[10px] text-zinc-500">${n.time}</span>
+              </div>
+              <p class="text-xs text-zinc-300 mt-1">${n.message}</p>
+            </div>
+          `).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="bell" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Notifikasi Akun</h3>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-2.5 max-h-[55vh] overflow-y-auto">${itemsHtml}</div>
+      `);
+    }
+
+    function renderPricingCards() {
+      const container = document.getElementById('pricing-cards-container');
+      if (!container) return;
+
+      const starterCard = `
+        <div class="bg-obsidian-900 border border-white/10 rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-white/10 text-zinc-300 text-[10px] uppercase tracking-wider font-semibold">Gratis</span>
+            <h3 class="font-serif text-xl text-white mt-3">Starter</h3>
+            <p class="text-3xl font-bold text-white mt-2">Rp 0</p>
+            <p class="text-[11px] text-zinc-400 mt-1">Coba platform tanpa biaya</p>
+            <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Maksimal 2 Galeri Aktif</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Watermark HFZ STUDIO</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-gold-400 shrink-0"></i> Integrasi Google Drive</li>
+            </ul>
+          </div>
+          <button onclick="showToast('Anda saat ini sudah dapat menggunakan paket Gratis.', 'info')" class="mt-6 w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-semibold transition">
+            Paket Saat Ini
+          </button>
+        </div>
+      `;
+
+      const dynamicCards = appState.pricingPackages.map(pkg => {
+        const hasDiscount = Number(pkg.normalPrice) > Number(pkg.discountPrice);
+        const cardBorder = pkg.highlight
+          ? 'bg-gradient-to-b from-gold-500/10 to-obsidian-900 border border-gold-500/50 shadow-xl shadow-gold-500/10'
+          : pkg.scope === 'project'
+            ? 'bg-obsidian-900 border border-white/10'
+            : 'bg-obsidian-900 border border-gold-500/30';
+        const btnClass = pkg.scope === 'project'
+          ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+          : 'bg-gradient-to-r from-gold-400 to-gold-600 text-obsidian-950';
+        const priceLabel = `${formatRupiah(pkg.discountPrice)} ${pkg.unit}`;
+
+        return `
+          <div class="${cardBorder} rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+            <div>
+              <span class="px-2.5 py-1 rounded-full ${pkg.highlight ? 'bg-gold-500 text-obsidian-950 font-bold' : pkg.scope === 'project' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 font-semibold' : 'bg-gold-500/15 text-gold-400 border border-gold-500/20 font-semibold'} text-[10px] uppercase tracking-wider">${pkg.badge}</span>
+              <h3 class="font-serif text-xl text-white mt-3">${pkg.name}</h3>
+              <div class="mt-2">
+                ${hasDiscount ? `<p class="text-xs text-zinc-500 line-through decoration-red-400/80">${formatRupiah(pkg.normalPrice)}</p>` : ''}
+                <p class="text-3xl font-bold ${pkg.scope === 'project' ? 'text-white' : 'text-gold-400'}">${formatRupiah(pkg.discountPrice)}<span class="text-xs font-normal text-zinc-400">${pkg.unit}</span></p>
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-1">${pkg.desc}</p>
+              <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+                ${pkg.features.map(f => `<li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 ${pkg.scope === 'project' ? 'text-emerald-400' : 'text-gold-400'} shrink-0"></i> ${f}</li>`).join('')}
+              </ul>
+            </div>
+            <button onclick="orderPackageViaWA('${pkg.name}', '${priceLabel}', ${pkg.days}, '${pkg.scope}')" class="mt-6 w-full py-3 rounded-xl ${btnClass} text-xs font-semibold hover:opacity-95 transition flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Pilih Paket Ini
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = starterCard + dynamicCards;
+      lucide.createIcons();
+    }
+
+    function openEditPricingModal() {
+      if (!appState.user?.isSuperAdmin) return;
+      const rows = appState.pricingPackages.map((p, idx) => `
+        <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 space-y-2.5">
+          <p class="text-xs font-semibold text-gold-400">${p.name} (${p.unit})</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Harga Normal (Coret)</label>
+              <input id="pkg-normal-${idx}" type="number" value="${p.normalPrice}" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] text-zinc-400 mb-1">Harga Diskon (Jual)</label>
+              <input id="pkg-disc-${idx}" type="number" value="${p.discountPrice}" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="tag" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Atur Harga & Diskon</h3>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-3 mb-4">${rows}</div>
+        <button onclick="saveEditedPricing()" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="save" class="w-4 h-4"></i> Simpan Harga Baru
+        </button>
+      `, 'max-w-md');
+    }
+
+    function saveEditedPricing() {
+      appState.pricingPackages.forEach((p, idx) => {
+        const nVal = parseInt(document.getElementById(`pkg-normal-${idx}`).value, 10) || 0;
+        const dVal = parseInt(document.getElementById(`pkg-disc-${idx}`).value, 10) || 0;
+        p.normalPrice = nVal;
+        p.discountPrice = dVal;
+      });
+      renderPricingCards();
+      closeCustomModal();
+      showToast('Harga paket & diskon berhasil diperbarui!', 'success');
+    }
+
+    function openHistoryModal() {
+      if (!appState.user?.isSuperAdmin) return;
+      const pruned = autoPruneOldHistory();
+      const rows = appState.purchaseHistory.length === 0
+        ? `<p class="text-xs text-zinc-400 text-center py-6">Riwayat pembelian kosong.</p>`
+        : appState.purchaseHistory.map(h => `
+            <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-white truncate">${h.fullName} <span class="font-mono text-gold-400">(${h.uid})</span></p>
+                <p class="text-[11px] text-zinc-400 mt-0.5">${h.planName} • ${h.priceLabel}</p>
+                <p class="text-[10px] ${h.status === 'approved' ? 'text-emerald-400' : 'text-red-400'} mt-0.5">${h.status === 'approved' ? 'Disetujui' : 'Ditolak'} • ${new Date(h.createdAt).toLocaleDateString('id-ID')}</p>
+              </div>
+              <button onclick="deleteHistoryItem('${h.id}')" class="p-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 transition shrink-0" title="Hapus Riwayat">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `).join('');
+
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center"><i data-lucide="history" class="w-5 h-5"></i></div>
+            <div>
+              <h3 class="font-serif text-xl text-white">Riwayat Pembelian</h3>
+              <p class="text-[11px] text-zinc-400">Auto-hapus otomatis setelah 30 hari${pruned > 0 ? ` (${pruned} dibersihkan)` : ''}</p>
+            </div>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-2.5 max-h-[50vh] overflow-y-auto mb-4">${rows}</div>
+        <button onclick="clearAllHistory()" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-semibold flex items-center justify-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Semua Riwayat
+        </button>
+      `, 'max-w-lg');
+    }
+
+    function deleteHistoryItem(id) {
+      appState.purchaseHistory = appState.purchaseHistory.filter(h => h.id !== id);
+      openHistoryModal();
+      showToast('Item riwayat dihapus', 'info');
+    }
+
+    function clearAllHistory() {
+      appState.purchaseHistory = [];
+      openHistoryModal();
+      showToast('Seluruh riwayat pembelian dibersihkan', 'info');
+    }
 
     function showView(viewId) {
       ['view-landing', 'view-dashboard', 'view-client'].forEach(id => {
@@ -909,19 +1390,75 @@
       lucide.createIcons();
     }
 
-    function orderPackageViaWA(planName, priceLabel) {
-      const waNumber = window.ADMIN_WA_NUMBER || appState.branding.wa || '6281234567890';
-      const userInfo = appState.user ? `\nEmail Akun: ${appState.user.email}` : '';
+    function getRemainingDays(expiresAt) {
+      if (!expiresAt) return null;
+      return Math.ceil((expiresAt - Date.now()) / (1000 * 60 * 60 * 24));
+    }
+
+    function orderPackageViaWA(planName, priceLabel, days = 30, scope = 'account') {
+      const waNumber = window.ADMIN_WA_NUMBER || '6285369082889';
+      if (appState.user) {
+        const reqId = `REQ-${Math.floor(1000 + Math.random() * 8999)}`;
+        appState.packageRequests.unshift({
+          id: reqId,
+          uid: appState.user.uid,
+          email: appState.user.email,
+          username: appState.user.username,
+          fullName: appState.user.name,
+          planName,
+          priceLabel,
+          days,
+          scope,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        renderAdminRequests();
+        renderAdminUsers();
+        showToast('Permintaan paket dikirim ke notifikasi Admin!', 'success');
+      }
+      const userInfo = appState.user
+        ? `\nID Unik Akun: *${appState.user.uid}*\nUsername: *@${appState.user.username}*\nEmail: ${appState.user.email}`
+        : '';
       const msg = encodeURIComponent(
-        `Halo Admin *HFZ STUDIO*,\n\nSaya tertarik untuk memesan paket berikut:\n` +
+        `Halo Admin *HFZ STUDIO*,\n\nSaya ingin membeli & mengaktifkan paket berikut:\n` +
         `Paket: *${planName}*\n` +
-        `Harga: *${priceLabel}*${userInfo}\n\nMohon info pembayaran & aktivasinya. Terima kasih!`
+        `Jenis: *${scope === 'project' ? 'Per 1 Project Galeri' : 'Langganan Per Akun'}*\n` +
+        `Harga: *${priceLabel}*${userInfo}\n\nMohon info pembayaran & persetujuannya. Terima kasih!`
       );
       window.open(`https://wa.me/${waNumber}?text=${msg}`, '_blank');
     }
 
+    function checkExpiryWarningPopup(userRecord) {
+      if (!userRecord || userRecord.plan !== 'pro' || !userRecord.expiresAt) return;
+      const diffDays = getRemainingDays(userRecord.expiresAt);
+      if (diffDays !== null && diffDays <= 3 && diffDays >= 0) {
+        setTimeout(() => {
+          openCustomModal(`
+            <div class="text-center">
+              <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mx-auto mb-4 text-amber-400 shadow-lg shadow-amber-500/10">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+              </div>
+              <h3 class="font-serif text-xl text-white">Peringatan Masa Aktif Paket</h3>
+              <p class="text-xs sm:text-sm text-zinc-300 mt-2 mb-5 leading-relaxed">
+                Paket <span class="text-gold-400 font-semibold">${userRecord.durationLabel}</span> Anda tersisa <span class="text-amber-400 font-bold">${diffDays} hari lagi</span>. Mohon segera perpanjang agar seluruh fitur studio tetap aktif.
+              </p>
+              <div class="flex gap-2.5">
+                <button onclick="closeCustomModal()" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold">Nanti</button>
+                <button onclick="closeCustomModal(); switchDashTab('pricing')" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 text-xs font-semibold flex items-center justify-center gap-1.5">
+                  <i data-lucide="crown" class="w-4 h-4"></i> Perpanjang
+                </button>
+              </div>
+            </div>
+          `);
+        }, 500);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      autoPruneOldHistory();
+      renderPricingCards();
+      updateBellBadges();
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./service-worker.js').catch(() => {});
@@ -947,78 +1484,209 @@
       e.preventDefault();
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
+      const mode = document.getElementById('auth-mode')?.value || 'login';
+      if (password.length < 6) {
+        showToast('Kata sandi minimal 6 karakter.', 'warning');
+        return;
+      }
       try {
-        const user = await window.hfzFirebaseLogin(email, password);
-        loginSuccess(user.email, user.name);
+        if (mode === 'register') {
+          const fullName = document.getElementById('reg-fullname').value.trim();
+          const username = document.getElementById('reg-username').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+          const studio = document.getElementById('reg-studio').value.trim();
+          const wa = document.getElementById('reg-wa').value.trim();
+          if (!fullName || !username || !studio || !wa) {
+            showToast('Harap lengkapi seluruh biodata pendaftaran.', 'warning');
+            return;
+          }
+          const profileData = { fullName, username, studio, wa, uid: generateUniqueId(email) };
+          const user = await window.hfzFirebaseRegister(email, password, profileData);
+          if (user.demo) {
+            showToast('Akun terdaftar di mode preview (isi FIREBASE_CONFIG untuk live).', 'info');
+          }
+          loginSuccess(user.email, user.name, profileData);
+        } else {
+          const user = await window.hfzFirebaseLogin(email, password);
+          if (user.demo) {
+            showToast('Masuk dalam mode preview (isi FIREBASE_CONFIG untuk auth live).', 'info');
+          }
+          loginSuccess(user.email, user.name);
+        }
       } catch (err) {
-        showToast('Login gagal: pastikan konfigurasi Firebase & akun sudah benar.', 'error');
+        const code = err?.code || '';
+        const msg = code === 'auth/invalid-credential' ? 'Email atau kata sandi salah.'
+          : code === 'auth/email-already-in-use' ? 'Email sudah terdaftar, silakan masuk.'
+          : code === 'auth/weak-password' ? 'Kata sandi minimal 6 karakter.'
+          : 'Login gagal, periksa koneksi & konfigurasi Firebase.';
+        showToast(msg, 'error');
       }
     }
 
-    function openAuthModal() {
+    function openAuthModal(mode = 'login') {
+      const isReg = mode === 'register';
       openCustomModal(`
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h3 class="font-serif text-xl text-white">Masuk Studio</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Kelola galeri klien HFZ STUDIO Anda</p>
+        <div class="flex items-start justify-between mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400 shrink-0">
+              <i data-lucide="${isReg ? 'user-plus' : 'shield-check'}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl text-white">${isReg ? 'Daftar Akun Baru' : 'Masuk Studio'}</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">${isReg ? 'Lengkapi biodata untuk ID Unik akun' : 'Kelola galeri klien HFZ STUDIO'}</p>
+            </div>
           </div>
           <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
-        <form onsubmit="handleAuthLogin(event)" class="space-y-4">
+        <form onsubmit="handleAuthLogin(event)" class="space-y-3">
+          <input id="auth-mode" type="hidden" value="${mode}">
+          ${isReg ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Nama Lengkap</label>
+                <input id="reg-fullname" type="text" required placeholder="Nama Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Username</label>
+                <input id="reg-username" type="text" required placeholder="tanpa spasi" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Nama Studio</label>
+                <input id="reg-studio" type="text" required placeholder="Nama Studio Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">No. WhatsApp</label>
+                <input id="reg-wa" type="tel" required placeholder="628xxx" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              </div>
+            </div>
+          ` : ''}
           <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Email</label>
+            <label class="block text-xs text-zinc-400 mb-1">Email</label>
             <input id="auth-email" type="email" required placeholder="nama@studio.com" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
           </div>
           <div>
-            <label class="block text-xs text-zinc-400 mb-1.5">Kata Sandi</label>
-            <input id="auth-password" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+            <label class="block text-xs text-zinc-400 mb-1">Kata Sandi</label>
+            <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm">
-            Masuk dengan Email
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm mt-1 flex items-center justify-center gap-2">
+            <i data-lucide="${isReg ? 'user-check' : 'log-in'}" class="w-4 h-4"></i>
+            ${isReg ? 'Buat Akun & Dapatkan ID Unik' : 'Masuk dengan Email'}
           </button>
         </form>
         <div class="relative my-4 text-center">
           <div class="border-t border-white/10"></div>
           <span class="relative -top-2.5 bg-obsidian-900 px-3 text-[11px] text-zinc-500">atau</span>
         </div>
-        <button onclick="quickGoogleDemoLogin()" class="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium flex items-center justify-center gap-2 transition">
-          <i data-lucide="chrome" class="w-4 h-4 text-gold-400"></i>
+        <button onclick="quickGoogleDemoLogin()" class="w-full py-3 rounded-xl bg-white hover:bg-zinc-100 text-zinc-900 text-sm font-semibold flex items-center justify-center gap-2.5 transition shadow-lg">
+          ${GOOGLE_LOGO_SVG}
           Masuk dengan Google
         </button>
-      `, 'max-w-sm');
+        <p class="text-center text-xs text-zinc-400 mt-4">
+          ${isReg ? 'Sudah punya akun?' : 'Belum punya akun?'}
+          <button type="button" onclick="openAuthModal('${isReg ? 'login' : 'register'}')" class="text-gold-400 font-semibold hover:underline ml-1">
+            ${isReg ? 'Masuk di sini' : 'Daftar dengan Biodata'}
+          </button>
+        </p>
+      `, isReg ? 'max-w-md' : 'max-w-sm');
     }
 
     async function quickGoogleDemoLogin() {
       try {
         const user = await window.hfzGoogleLogin();
+        if (user.demo) {
+          showToast('Masuk sebagai Admin Preview (muhafiz086@gmail.com).', 'info');
+        }
         loginSuccess(user.email, user.name);
       } catch (err) {
-        showToast('Login Google gagal atau konfigurasi Firebase belum diisi.', 'error');
+        showToast('Login Google dibatalkan atau gagal.', 'error');
       }
     }
 
-    function loginSuccess(email, customName) {
-      const isSuperAdmin = email.toLowerCase() === (window.SUPER_ADMIN_EMAIL || 'admin@hfzstudio.com').toLowerCase();
+    function loginSuccess(email, customName, profileData = null, silent = false) {
+      const normalizedEmail = email.toLowerCase();
+      const isSuperAdmin = normalizedEmail === (window.SUPER_ADMIN_EMAIL || 'muhafiz086@gmail.com').toLowerCase();
+
+      let existing = appState.adminUsers.find(u => u.email.toLowerCase() === normalizedEmail);
+      if (existing && existing.isBlocked && !isSuperAdmin) {
+        showToast('Akun Anda telah diblokir permanen oleh Admin.', 'error');
+        if (window.hfzFirebaseLogout) window.hfzFirebaseLogout();
+        return;
+      }
+
+      if (!existing) {
+        existing = {
+          uid: profileData?.uid || generateUniqueId(normalizedEmail),
+          email: normalizedEmail,
+          username: profileData?.username || normalizedEmail.split('@')[0],
+          fullName: profileData?.fullName || customName || normalizedEmail.split('@')[0],
+          studio: profileData?.studio || customName || 'Studio Baru',
+          wa: profileData?.wa || '-',
+          plan: isSuperAdmin ? 'pro' : 'free',
+          isBlocked: false,
+          durationLabel: isSuperAdmin ? 'Admin Lifetime' : 'Belum Aktif',
+          expiresAt: null
+        };
+        appState.adminUsers.push(existing);
+      }
+
       appState.user = {
-        email,
-        name: customName || (isSuperAdmin ? 'HFZ Owner' : email.split('@')[0]),
-        plan: isSuperAdmin ? 'pro' : 'free',
+        uid: existing.uid,
+        email: existing.email,
+        username: existing.username,
+        name: existing.fullName,
+        studio: existing.studio,
+        plan: isSuperAdmin ? 'pro' : existing.plan,
         isSuperAdmin
       };
+
       closeCustomModal();
+      const planBadgeText = isSuperAdmin ? 'Admin Owner' : (appState.user.plan === 'pro' ? 'Pro Plan' : 'Free Plan');
       document.getElementById('dash-user-name').textContent = appState.user.name;
       document.getElementById('dash-user-email').textContent = appState.user.email;
+      document.getElementById('dash-user-uid').textContent = appState.user.uid;
       document.getElementById('dash-avatar').textContent = appState.user.name[0].toUpperCase();
-      document.getElementById('sidebar-plan-badge').textContent = appState.user.plan === 'pro' ? 'Pro Plan' : 'Free Plan';
+      document.getElementById('sidebar-plan-badge').textContent = planBadgeText;
       document.getElementById('stat-plan-name').textContent = appState.user.plan.toUpperCase();
-      document.getElementById('nav-admin-btn').classList.toggle('hidden', !isSuperAdmin);
 
+      document.getElementById('drawer-user-name').textContent = appState.user.name;
+      document.getElementById('drawer-user-email').textContent = appState.user.email;
+      document.getElementById('drawer-user-uid').textContent = appState.user.uid;
+      document.getElementById('drawer-avatar').textContent = appState.user.name[0].toUpperCase();
+      document.getElementById('drawer-plan-badge').textContent = planBadgeText;
+      const daysLeft = getRemainingDays(existing.expiresAt);
+      document.getElementById('drawer-expiry-mini').textContent = isSuperAdmin ? 'Lifetime' : (daysLeft !== null ? `${daysLeft} hari lagi` : 'Gratis');
+
+      document.getElementById('nav-admin-btn').classList.toggle('hidden', !isSuperAdmin);
+      document.getElementById('drawer-admin-section').classList.toggle('hidden', !isSuperAdmin);
+      const pricingAdminBtn = document.getElementById('pricing-admin-edit-btn');
+      if (pricingAdminBtn) {
+        pricingAdminBtn.classList.toggle('hidden', !isSuperAdmin);
+        pricingAdminBtn.classList.toggle('inline-flex', isSuperAdmin);
+      }
+      const mobileAdmin = document.getElementById('mobile-nav-admin-btn');
+      if (mobileAdmin) mobileAdmin.classList.toggle('hidden', !isSuperAdmin);
+
+      if (appState.announcement) {
+        document.getElementById('user-announcement-text').textContent = appState.announcement;
+        document.getElementById('user-announcement-banner').classList.remove('hidden');
+      }
+
+      renderPricingCards();
       renderDashboardProjects();
+      renderAdminRequests();
       renderAdminUsers();
+      updateBellBadges();
       switchDashTab('projects');
       showView('view-dashboard');
-      showToast(`Selamat datang kembali, ${appState.user.name}!`, 'success');
+      if (!silent) {
+        showToast(`Selamat datang, ${appState.user.name} (${appState.user.uid})!`, 'success');
+      }
+      if (!isSuperAdmin) {
+        checkExpiryWarningPopup(existing);
+      }
     }
+    window.loginSuccess = loginSuccess;
 
     async function handleLogout() {
       if (window.hfzFirebaseLogout) await window.hfzFirebaseLogout();
@@ -1028,25 +1696,27 @@
     }
 
     function goHomeFromClient() {
-      document.body.classList.remove('client-light-mode');
-      if (appState.countdownTimer) clearInterval(appState.countdownTimer);
       if (appState.user) {
-        switchDashTab('projects');
         showView('view-dashboard');
+        switchDashTab('projects');
       } else {
         showView('view-landing');
       }
     }
 
-    function switchDashTab(tab) {
-      document.querySelectorAll('.dash-tab-pane').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`dash-tab-${tab}`).classList.remove('hidden');
-
+    function switchDashTab(tabName) {
+      if (tabName === 'admin' && (!appState.user || !appState.user.isSuperAdmin)) {
+        showToast('Akses ditolak! Hanya muhafiz086@gmail.com yang dapat mengatur paket.', 'error');
+        return;
+      }
+      document.querySelectorAll('.dash-tab-pane').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`dash-tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
       document.querySelectorAll('.dash-nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.className = isActive
-          ? 'dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20'
-          : 'dash-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white';
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'dash-nav-btn flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium transition bg-gold-500/10 text-gold-400 border border-gold-500/20'
+          : 'dash-nav-btn flex items-center justify-between gap-2 px-4 py-3 rounded-xl text-sm font-medium transition text-zinc-400 hover:bg-white/5 hover:text-white';
       });
       lucide.createIcons();
     }
@@ -1112,7 +1782,10 @@
     function openCreateProjectModal() {
       openCustomModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-serif text-xl text-white">Buat Galeri Baru</h3>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="folder-plus" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Buat Galeri Baru</h3>
+          </div>
           <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <form onsubmit="handleCreateProject(event)" class="space-y-4">
@@ -1242,31 +1915,339 @@
       showToast('Pengaturan Branding Studio disimpan!', 'success');
     }
 
-    function renderAdminUsers() {
-      const tbody = document.getElementById('admin-users-tbody');
-      tbody.innerHTML = appState.adminUsers.map((u, idx) => `
-        <tr class="hover:bg-white/5 transition">
-          <td class="p-4">
-            <p class="font-semibold text-white text-xs sm:text-sm">${u.studio}</p>
-            <p class="text-[11px] text-zinc-400">${u.email}</p>
-          </td>
-          <td class="p-4">
-            <span class="px-2.5 py-1 rounded-full text-[10px] uppercase font-bold ${u.plan === 'pro' ? 'bg-gold-500/20 text-gold-400 border border-gold-500/30' : 'bg-white/10 text-zinc-300'}">${u.plan}</span>
-          </td>
-          <td class="p-4 text-right">
-            <button onclick="toggleUserPlan(${idx})" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold-500 hover:text-obsidian-950 text-xs font-medium transition">
-              Ubah ke ${u.plan === 'pro' ? 'Free' : 'Pro'}
-            </button>
-          </td>
-        </tr>
-      `).join('');
+    function setAdminUserFilter(filter) {
+      appState.adminUserFilter = filter;
+      document.querySelectorAll('.adm-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold-500 text-obsidian-950 transition'
+          : 'adm-filter-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/5 text-zinc-300 hover:bg-white/10 transition';
+      });
+      renderAdminUsers();
     }
 
-    function toggleUserPlan(idx) {
-      const u = appState.adminUsers[idx];
-      u.plan = u.plan === 'pro' ? 'free' : 'pro';
+    function renderAdminRequests() {
+      const listEl = document.getElementById('admin-requests-list');
+      const badgeDesktop = document.getElementById('admin-pending-badge');
+      const badgeMobile = document.getElementById('mobile-admin-badge');
+      const badgeDrawer = document.getElementById('drawer-admin-badge');
+      const dotHamburger = document.getElementById('hamburger-admin-dot');
+      const pending = appState.packageRequests.filter(r => r.status === 'pending');
+
+      const statPending = document.getElementById('adm-stat-pending');
+      if (statPending) statPending.textContent = pending.length;
+
+      const hasPending = pending.length > 0;
+      [badgeDesktop, badgeMobile, badgeDrawer].forEach(el => {
+        if (!el) return;
+        el.textContent = pending.length;
+        el.classList.toggle('hidden', !hasPending);
+      });
+      if (dotHamburger) dotHamburger.classList.toggle('hidden', !hasPending);
+
+      if (pending.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-400">Belum ada permintaan pembelian paket baru.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = pending.map(r => `
+        <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-white">${r.fullName} <span class="text-gold-400 font-mono">(${r.uid})</span> • @${r.username}</p>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Meminta: <span class="text-emerald-400 font-medium">${r.planName}</span> — ${r.priceLabel}</p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="approveRequest('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Setujui</button>
+            <button onclick="rejectRequest('${r.id}')" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-red-500/20 text-zinc-300 hover:text-red-400 text-xs">Tolak</button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function approveRequest(reqId) {
+      const req = appState.packageRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'approved';
+
+      let user = appState.adminUsers.find(u => u.uid === req.uid || u.email.toLowerCase() === req.email.toLowerCase());
+      if (user) {
+        user.plan = 'pro';
+        user.durationLabel = req.planName;
+        user.expiresAt = Date.now() + req.days * 24 * 60 * 60 * 1000;
+      }
+
+      appState.purchaseHistory.unshift({
+        id: `HIS-${Math.floor(1000 + Math.random() * 8999)}`,
+        uid: req.uid,
+        fullName: req.fullName,
+        username: req.username,
+        planName: req.planName,
+        priceLabel: req.priceLabel,
+        status: 'approved',
+        createdAt: Date.now()
+      });
+
+      appState.notifications.unshift({
+        id: `N-${Date.now()}`,
+        title: 'Paket Disetujui Admin',
+        message: `Paket ${req.planName} untuk ${req.fullName} (${req.uid}) telah aktif.`,
+        time: 'Baru saja',
+        read: false
+      });
+      updateBellBadges();
+      renderAdminRequests();
       renderAdminUsers();
-      showToast(`Paket ${u.studio} diubah ke ${u.plan.toUpperCase()}`, 'success');
+      showToast(`Permintaan ${req.fullName} (${req.uid}) telah disetujui!`, 'success');
+    }
+
+    function rejectRequest(reqId) {
+      const req = appState.packageRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'rejected';
+      appState.purchaseHistory.unshift({
+        id: `HIS-${Math.floor(1000 + Math.random() * 8999)}`,
+        uid: req.uid,
+        fullName: req.fullName,
+        username: req.username,
+        planName: req.planName,
+        priceLabel: req.priceLabel,
+        status: 'rejected',
+        createdAt: Date.now()
+      });
+      renderAdminRequests();
+      showToast(`Permintaan ${req.fullName} ditolak.`, 'info');
+    }
+
+    function openAnnouncementModal() {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="megaphone" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Kirim Pengumuman</h3>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <textarea id="admin-announcement-input" rows="4" placeholder="Tulis pengumuman atau peringatan perpanjangan paket untuk semua pengguna..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">${appState.announcement}</textarea>
+        <button onclick="publishAnnouncement()" class="w-full mt-4 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i> Tampilkan ke Semua Pengguna
+        </button>
+      `);
+    }
+
+    function publishAnnouncement() {
+      const text = document.getElementById('admin-announcement-input').value.trim();
+      appState.announcement = text;
+      if (text) {
+        document.getElementById('user-announcement-text').textContent = text;
+        document.getElementById('user-announcement-banner').classList.remove('hidden');
+        appState.notifications.unshift({
+          id: `N-${Date.now()}`,
+          title: 'Pengumuman Admin',
+          message: text,
+          time: 'Baru saja',
+          read: false
+        });
+        updateBellBadges();
+      } else {
+        document.getElementById('user-announcement-banner').classList.add('hidden');
+      }
+      closeCustomModal();
+      showToast('Pengumuman berhasil diperbarui!', 'success');
+    }
+
+    function renderAdminUsers() {
+      const tbody = document.getElementById('admin-users-tbody');
+      const total = appState.adminUsers.length;
+      const activeCount = appState.adminUsers.filter(u => u.plan === 'pro' && !u.isBlocked).length;
+      const expiringCount = appState.adminUsers.filter(u => {
+        const d = getRemainingDays(u.expiresAt);
+        return u.plan === 'pro' && !u.isBlocked && d !== null && d <= 3 && d >= 0;
+      }).length;
+
+      document.getElementById('adm-stat-total').textContent = total;
+      document.getElementById('adm-stat-active').textContent = activeCount;
+      document.getElementById('adm-stat-expiring').textContent = expiringCount;
+
+      const filtered = appState.adminUsers.filter(u => {
+        const d = getRemainingDays(u.expiresAt);
+        if (appState.adminUserFilter === 'active') return u.plan === 'pro' && !u.isBlocked;
+        if (appState.adminUserFilter === 'expiring') return u.plan === 'pro' && !u.isBlocked && d !== null && d <= 3 && d >= 0;
+        if (appState.adminUserFilter === 'blocked') return Boolean(u.isBlocked);
+        if (appState.adminUserFilter === 'free') return u.plan !== 'pro' && !u.isBlocked;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-xs text-zinc-400">Tidak ada akun pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(u => {
+        const realIdx = appState.adminUsers.indexOf(u);
+        const days = getRemainingDays(u.expiresAt);
+        const isExpiring = u.plan === 'pro' && days !== null && days <= 3 && days >= 0;
+        const sisaText = u.isBlocked
+          ? 'Diblokir Permanen'
+          : u.expiresAt === null
+            ? (u.plan === 'pro' ? 'Lifetime' : 'Belum Aktif')
+            : (days > 0 ? `Tersisa ${days} hari` : 'Kedaluwarsa');
+
+        const badgeClass = u.isBlocked
+          ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+          : u.plan === 'pro'
+            ? (isExpiring ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30')
+            : 'bg-white/10 text-zinc-300';
+        const badgeLabel = u.isBlocked ? 'DIBLOKIR' : (u.plan === 'pro' ? (isExpiring ? 'PRO (Hampir Habis)' : 'PRO AKTIF') : 'FREE');
+
+        return `
+          <tr class="hover:bg-white/5 transition">
+            <td class="p-4">
+              <span class="font-mono text-[11px] text-gold-400 bg-gold-500/10 border border-gold-500/20 px-2 py-0.5 rounded">${u.uid}</span>
+              <p class="text-[11px] text-zinc-400 mt-1">${u.email}</p>
+            </td>
+            <td class="p-4">
+              <p class="font-semibold text-white text-xs sm:text-sm">${u.fullName || u.studio}</p>
+              <p class="text-[11px] text-zinc-400">@${u.username || 'user'} • ${u.wa || '-'}</p>
+            </td>
+            <td class="p-4">
+              <span class="px-2.5 py-1 rounded-full text-[10px] uppercase font-bold ${badgeClass}">${badgeLabel}</span>
+              <p class="text-[11px] text-zinc-300 mt-1">${u.durationLabel || '-'} • <span class="${u.isBlocked ? 'text-red-400 font-semibold' : (isExpiring ? 'text-amber-400 font-semibold' : 'text-zinc-400')}">${sisaText}</span></p>
+            </td>
+            <td class="p-4 text-right">
+              <button onclick="openApprovePackageModal(${realIdx})" class="px-3 py-1.5 rounded-lg bg-gold-500/15 hover:bg-gold-500 hover:text-obsidian-950 border border-gold-500/30 text-gold-400 text-xs font-semibold transition">
+                Edit / Blokir
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openApprovePackageModal(idx) {
+      const u = appState.adminUsers[idx];
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="user-cog" class="w-5 h-5"></i></div>
+            <div>
+              <h3 class="font-serif text-xl text-white">Kelola Akun</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">${u.fullName} (<span class="font-mono text-gold-400">${u.uid}</span>)</p>
+            </div>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Ubah Paket & Durasi</label>
+            <select id="admin-approve-select" class="hfz-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              <option value="pro|Paket Bulanan|30">Paket 1 — Langganan 1 Bulan (30 Hari)</option>
+              <option value="pro|Paket 3 Bulan|90">Paket 2 — Langganan 3 Bulan (90 Hari)</option>
+              <option value="pro|Per Project|365">Paket Satuan — 1 Project (Full Akses)</option>
+              <option value="free|Gratis / Nonaktif|0">Kembalikan ke Paket Free</option>
+            </select>
+          </div>
+          <button onclick="applyPackageApproval(${idx})" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 font-semibold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simpan Paket Akun
+          </button>
+          <div class="pt-3 border-t border-white/10">
+            <button onclick="toggleBlockUser(${idx})" class="w-full py-2.5 rounded-xl ${u.isBlocked ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400'} text-xs font-semibold flex items-center justify-center gap-2">
+              <i data-lucide="${u.isBlocked ? 'shield-check' : 'ban'}" class="w-4 h-4"></i>
+              ${u.isBlocked ? 'Buka Blokir Akun Ini' : 'Blokir Permanen Akun Ini'}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleBlockUser(idx) {
+      const u = appState.adminUsers[idx];
+      if (u.email.toLowerCase() === (window.SUPER_ADMIN_EMAIL || '').toLowerCase()) {
+        showToast('Akun Admin Owner tidak dapat diblokir.', 'warning');
+        return;
+      }
+      u.isBlocked = !u.isBlocked;
+      closeCustomModal();
+      renderAdminUsers();
+      showToast(u.isBlocked ? `Akun ${u.uid} diblokir permanen!` : `Blokir akun ${u.uid} dibuka!`, u.isBlocked ? 'error' : 'success');
+    }
+
+    function applyPackageApproval(idx) {
+      const val = document.getElementById('admin-approve-select').value;
+      const [plan, label, daysStr] = val.split('|');
+      const days = parseInt(daysStr, 10);
+      const u = appState.adminUsers[idx];
+      u.plan = plan;
+      u.durationLabel = label;
+      u.expiresAt = days > 0 ? Date.now() + days * 24 * 60 * 60 * 1000 : null;
+      closeCustomModal();
+      renderAdminUsers();
+      showToast(`Paket ${u.uid} berhasil diperbarui ke ${label}!`, 'success');
+    }
+
+    function openDirectAssignModal() {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="user-plus" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Aktivasi Langsung</h3>
+          </div>
+          <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="handleDirectAssign(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Email Akun</label>
+            <input id="direct-email" type="email" required placeholder="klien@studio.com" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Nama / Username</label>
+            <input id="direct-name" type="text" required placeholder="Nama Pelanggan" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Paket</label>
+            <select id="direct-pkg" class="hfz-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">
+              <option value="pro|Paket Bulanan|30">1 Bulan</option>
+              <option value="pro|Paket 3 Bulan|90">3 Bulan</option>
+              <option value="pro|Per Project|365">1 Project</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 text-obsidian-950 font-semibold text-sm mt-2">
+            Simpan & Aktifkan
+          </button>
+        </form>
+      `);
+    }
+
+    function handleDirectAssign(e) {
+      e.preventDefault();
+      const email = document.getElementById('direct-email').value.trim().toLowerCase();
+      const name = document.getElementById('direct-name').value.trim();
+      const [plan, label, daysStr] = document.getElementById('direct-pkg').value.split('|');
+      const days = parseInt(daysStr, 10);
+
+      let existing = appState.adminUsers.find(u => u.email.toLowerCase() === email);
+      if (existing) {
+        existing.plan = plan;
+        existing.durationLabel = label;
+        existing.isBlocked = false;
+        existing.expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
+      } else {
+        appState.adminUsers.unshift({
+          uid: generateUniqueId(email),
+          email,
+          username: name.toLowerCase().replace(/[^a-z0-9]/g, ''),
+          fullName: name,
+          studio: name,
+          wa: '-',
+          plan,
+          isBlocked: false,
+          durationLabel: label,
+          expiresAt: Date.now() + days * 24 * 60 * 60 * 1000
+        });
+      }
+      closeCustomModal();
+      renderAdminUsers();
+      showToast(`Aktivasi langsung untuk ${email} berhasil!`, 'success');
     }
 
     function openDemoClientGallery() {
@@ -1336,13 +2317,8 @@
 
     function renderSkeletonThenPhotos() {
       const grid = document.getElementById('client-photos-grid');
-      grid.innerHTML = Array(8).fill(0).map(() => `
-        <div class="rounded-2xl aspect-[4/5] skeleton"></div>
-      `).join('');
-
-      setTimeout(() => {
-        renderClientPhotos();
-      }, 450);
+      grid.innerHTML = Array(8).fill(0).map(() => `<div class="rounded-2xl aspect-[4/5] skeleton"></div>`).join('');
+      setTimeout(() => { renderClientPhotos(); }, 450);
     }
 
     function setClientFilter(filter) {
@@ -1427,8 +2403,13 @@
       const photo = appState.activePhotos.find(p => p.id === photoId);
       const currentNote = g.notes[photoId] || '';
       openCustomModal(`
-        <h3 class="font-serif text-xl text-white mb-1">Catatan Revisi</h3>
-        <p class="text-xs text-zinc-400 mb-4">File: <span class="font-mono text-gold-400">${photo.name}</span></p>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="message-square" class="w-5 h-5"></i></div>
+          <div>
+            <h3 class="font-serif text-xl text-white">Catatan Revisi</h3>
+            <p class="text-xs text-zinc-400">File: <span class="font-mono text-gold-400">${photo.name}</span></p>
+          </div>
+        </div>
         <textarea id="photo-note-textarea" rows="4" placeholder="Contoh: Cerahkan warna kulit, crop sedikit bagian kiri..." class="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-white/10 text-white focus:border-gold-500 focus:outline-none">${currentNote}</textarea>
         <div class="flex gap-2 mt-4">
           <button onclick="closeCustomModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 text-zinc-300 text-xs font-semibold">Batal</button>
@@ -1523,7 +2504,10 @@
     function openDownloadModal() {
       openCustomModal(`
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-serif text-xl text-white">Unduh Foto Galeri</h3>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i data-lucide="download" class="w-5 h-5"></i></div>
+            <h3 class="font-serif text-xl text-white">Unduh Foto Galeri</h3>
+          </div>
           <button onclick="closeCustomModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <p class="text-xs text-zinc-400 mb-5">Pilih metode pengunduhan yang paling nyaman untuk perangkat Anda.</p>
@@ -1604,7 +2588,10 @@
       const extraCost = extraCount * g.extraFee;
 
       openCustomModal(`
-        <h3 class="font-serif text-xl text-white mb-2">Kunci & Kirim ke WhatsApp?</h3>
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="send" class="w-5 h-5"></i></div>
+          <h3 class="font-serif text-xl text-white">Kunci & Kirim ke WA?</h3>
+        </div>
         <p class="text-xs text-zinc-400 mb-4">Setelah dikirim, pilihan Anda akan dikunci dan laporan rapi akan terbuka di WhatsApp fotografer.</p>
         <div class="p-3.5 rounded-2xl bg-obsidian-950 border border-white/10 text-xs space-y-1.5 mb-5">
           <div class="flex justify-between"><span class="text-zinc-400">Total Foto Dipilih</span><span class="text-gold-400 font-bold">${g.selectedIds.length} foto</span></div>
